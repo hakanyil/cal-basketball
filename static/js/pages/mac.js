@@ -40,7 +40,7 @@ startPage('mac', (model, main) => {
     const number = model.games.indexOf(game) + 1;
     return html`
       <div class="match-head">
-        <a href="genel.html#maclar">← Tüm maçlar</a>
+        <a href="maclar.html">← Tüm maçlar</a>
         ${model.games.length > 1
           ? html`<label><span hidden>Maç seç</span><select class="select" id="game-select">
               ${[...model.games].reverse().map((g) => html`<option value="${g.id}" ${g === game ? 'selected' : ''}>${longDate(g.date)}</option>`)}

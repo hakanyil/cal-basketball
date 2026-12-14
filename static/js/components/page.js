@@ -5,7 +5,7 @@ import { html, mount } from '../html.js';
 
 const LINKS = [
   { id: 'genel', href: 'genel.html', short: 'Genel', long: 'Genel bakış' },
-  { id: 'mac', href: 'genel.html#maclar', short: 'Maç', long: 'Maçlar' },
+  { id: 'mac', href: 'maclar.html', short: 'Maç', long: 'Maçlar' },
   { id: 'oyuncu', href: 'oyuncu.html', short: 'Oyuncu', long: 'Oyuncular' },
   { id: 'istatistik', href: 'istatistik.html', short: 'İstatistik', long: 'İstatistik' },
   { id: 'karsilastir', href: 'karsilastir.html', short: 'Kıyasla', long: 'Karşılaştır' },
@@ -13,8 +13,6 @@ const LINKS = [
 
 function header(page, summary) {
   const home = page === 'giris';
-  // Maç listesi genel.html#maclar adresinde; orada "Maçlar" sekmesi seçili görünür.
-  const current = page === 'genel' && location.hash === '#maclar' ? 'mac' : page;
   return html`
     <div class="bar">
       <a class="brand" href="index.html">
@@ -26,7 +24,7 @@ function header(page, summary) {
       ${home ? '' : html`<span class="count phone-only">${summary}</span>`}
       <nav aria-label="Bölümler">
         ${LINKS.map(
-          (l) => html`<a href="${l.href}" ${l.id === current ? html`aria-current="page"` : ''}>
+          (l) => html`<a href="${l.href}" ${l.id === page ? html`aria-current="page"` : ''}>
             <span class="phone-only">${l.short}</span><span class="wide-only">${l.long}</span></a>`,
         )}
       </nav>
@@ -41,8 +39,6 @@ export async function startPage(page, render) {
   let summary = '';
   const drawHeader = () => mount(headerEl, header(page, summary));
   drawHeader();
-  // Aynı sayfada yalnızca # kısmı değişince sayfa yenilenmez.
-  addEventListener('hashchange', drawHeader);
 
   try {
     const model = await loadModel();

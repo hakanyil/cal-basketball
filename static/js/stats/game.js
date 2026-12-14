@@ -30,6 +30,13 @@ export function winner(game) {
   return s.A === s.B ? null : s.A > s.B ? 'A' : 'B';
 }
 
+/** Maçta bir değerin en yükseği ve ona ulaşan oyuncular; en yüksek 0 ise kimse lider sayılmaz. */
+export function leaders(game, value) {
+  const rows = playerLines(game);
+  const best = Math.max(0, ...rows.map((r) => value(r.line)));
+  return { value: best, rows: best > 0 ? rows.filter((r) => value(r.line) === best) : [] };
+}
+
 export function result(game, team) {
   if (!game.finished) return null;
   const w = winner(game);

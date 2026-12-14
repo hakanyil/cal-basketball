@@ -74,7 +74,7 @@ basketball_web/
 │   ├── export.py           ← statik kopya
 │   └── db.py               ← salt okunur bağlantı, ham verinin okunması
 ├── static/
-│   ├── index.html  genel.html  mac.html  oyuncu.html  istatistik.html  karsilastir.html
+│   ├── index.html  genel.html  maclar.html  mac.html  oyuncu.html  istatistik.html  karsilastir.html
 │   ├── css/  fonts/  img/
 │   ├── vendor/echarts.min.js
 │   └── js/
@@ -202,6 +202,7 @@ En uzun seri: B 10-0 (3. çeyrek).
 |---------------|---------------------------------------------------------------------------------|
 | Giriş         | Karşılama ekranı (`index.html`)                                                  |
 | Genel bakış   | Son maç, liderler, son maçlar                                                    |
+| Maçlar        | Bütün maçlar yeniden eskiye: tarih, skor, iki takımın kadrosu, maçın sayı, asist, ribaund, top çalma, blok ve EFF liderleri |
 | Maç           | Skor, box score, skor akışı, çeyrekler, takım karşılaştırması, asist ve top çalma ilişkileri, olaydan videoya geçiş |
 | Oyuncu        | Ortalamalar, şut, gelişim, rekorlar, maç listesi                                  |
 | İstatistik    | Kategoriye göre sıralama; toplam / ortalama seçimi                                |

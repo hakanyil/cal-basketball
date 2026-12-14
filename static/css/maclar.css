@@ -1,0 +1,30 @@
+.games { display: flex; flex-direction: column; gap: 14px; }
+.game { position: relative; display: flex; flex-direction: column; gap: 16px; }
+.game:hover { border-color: var(--dash); }
+.game .date { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; }
+.game .date span { font-size: 12px; font-weight: 400; color: var(--muted); }
+.game .date b { font-weight: 600; color: var(--accent); }
+/* Tarihteki bağlantı kartın tamamını kaplar. */
+.game .date a::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+
+.sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.side:last-child { align-items: flex-end; text-align: right; }
+.side .tag-b { border: 1.5px solid #fff; }
+.side .big { font-size: 52px; line-height: 0.9; }
+.side .loser { color: var(--muted); }
+.roster { margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.6; color: var(--sub); }
+
+.leaders { margin: 0; padding-top: 14px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; font-size: 12px; }
+.leaders dt { font-size: 11px; color: var(--muted); }
+.leaders dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.leaders b { color: #fff; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 900px) {
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 40px; align-items: center; }
+  .game .date { grid-column: 1 / -1; justify-content: flex-start; }
+  .side .big { font-size: 64px; }
+  .roster li { display: inline; }
+  .roster li:not(:last-child)::after { content: ', '; }
+  .leaders { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0 0 0 40px; border-top: none; border-left: 1px solid var(--line); }
+}

@@ -34,7 +34,7 @@ def test_connection_is_read_only() -> None:
         conn.execute("UPDATE players SET name = name WHERE false")
 
 
-@pytest.mark.parametrize("name", ["index", "genel", "mac", "oyuncu", "istatistik", "karsilastir"])
+@pytest.mark.parametrize("name", ["index", "genel", "maclar", "mac", "oyuncu", "istatistik", "karsilastir"])
 def test_pages_exist(name: str) -> None:
     assert TestClient(app).get(f"/{name}.html").status_code == 200
 
