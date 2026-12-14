@@ -1,0 +1,149 @@
+"""API ve hesap testleri.
+
+Hesaplar tarayıcıda çalıştığı için (static/js/stats) testleri de Edge içinde koşar.
+Beklenen değerler CLAUDE.md Bölüm 5.5'tir (game_id = 1); maç kayıt tool'unda
+düzeltilirse ikisi birlikte yenilenmelidir.
+"""
+import json
+import socket
+import threading
+import time
+from collections.abc import Iterator
+from pathlib import Path
+
+import psycopg
+import pytest
+import uvicorn
+from fastapi.testclient import TestClient
+
+from app import db
+from app.export import export
+from app.main import app
+
+
+def test_data_json() -> None:
+    response = TestClient(app).get("/api/data.json")
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {"players", "games", "rosters", "events"}
+    assert body["events"]
+
+
+def test_connection_is_read_only() -> None:
+    with db.connect() as conn, pytest.raises(psycopg.errors.ReadOnlySqlTransaction):
+        conn.execute("UPDATE players SET name = name WHERE false")
+
+
+@pytest.mark.parametrize("name", ["index", "genel", "mac", "oyuncu", "istatistik", "karsilastir"])
+def test_pages_exist(name: str) -> None:
+    assert TestClient(app).get(f"/{name}.html").status_code == 200
+
+
+def test_export_writes_static_copy(tmp_path: Path) -> None:
+    target = tmp_path / "yayin"
+    export(target)
+    assert (target / "index.html").is_file()
+    exported = json.loads((target / "api" / "data.json").read_text(encoding="utf-8"))
+    assert exported == TestClient(app).get("/api/data.json").json()
+
+
+@pytest.fixture(scope="module")
+def server_url() -> Iterator[str]:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    while not server.started:
+        time.sleep(0.05)
+    yield f"http://127.0.0.1:{port}"
+    server.should_exit = True
+    thread.join()
+
+
+COMPUTE = """
+async () => {
+  const { loadModel } = await import('./js/data.js');
+  const game_ = await import('./js/stats/game.js');
+  const flow_ = await import('./js/stats/flow.js');
+  const links = await import('./js/stats/links.js');
+  const m = await import('./js/stats/metrics.js');
+
+  const model = await loadModel();
+  const game = model.games.find((g) => g.id === 1);
+  const summary = game_.teamSummary(game);
+  const flow = flow_.scoreFlow(game);
+  const round = (v) => Math.round(v * 10) / 10;
+
+  const team = (code) => {
+    const s = summary[code];
+    return {
+      score: m.pts(s.line),
+      quarters: game_.quarterScores(game).map((q) => q[code]),
+      shots: [m.fgm(s.line), m.fga(s.line)],
+      efg: round(m.efgPct(s.line)),
+      orb: [s.line.orb, round(s.orbRate)],
+      tov: [s.line.tov, round(s.tovRate)],
+      ast: [s.line.ast, round(s.astRate)],
+      rating: round(s.offRating),
+      possessions: s.ownPossessions,
+    };
+  };
+  const player = (name) => {
+    const { line } = game_.playerLines(game).find((r) => r.name === name);
+    return [m.pts(line), m.reb(line), round(m.efgPct(line)), m.efficiency(line), round(m.gameScore(line))];
+  };
+  const lead = (code) => {
+    const p = flow_.biggestLead(flow, code);
+    return [p.lead, p.a, p.b];
+  };
+  const run = flow_.longestRun(flow);
+  const assists = links.assistLinks(game.events);
+  const steals = links.stealLinks(game.events);
+
+  return {
+    A: team('A'),
+    B: team('B'),
+    possessions: summary.possessions,
+    leadChanges: flow_.leadChanges(flow),
+    leadA: lead('A'),
+    leadB: lead('B'),
+    run: [run.team, run.points, run.quarter],
+    assists: [assists.pairs.length, assists.unmatched],
+    steals: [steals.pairs.length, steals.unmatched],
+    players: Object.fromEntries(['Bartu', 'BatuG', 'Deniz', 'Serdar'].map((n) => [n, player(n)])),
+  };
+}
+"""
+
+EXPECTED = {
+    "A": {"score": 61, "quarters": [18, 15, 8, 20], "shots": [28, 85], "efg": 35.9, "orb": [21, 50.0],
+          "tov": [16, 15.8], "ast": [18, 64.3], "rating": 79.2, "possessions": 80},
+    "B": {"score": 49, "quarters": [13, 8, 14, 14], "shots": [24, 58], "efg": 42.2, "orb": [10, 43.5],
+          "tov": [26, 31.0], "ast": [10, 41.7], "rating": 63.6, "possessions": 74},
+    "possessions": 77,
+    "leadChanges": 1,
+    "leadA": [13, 48, 35],
+    "leadB": [2, 0, 2],
+    "run": ["B", 10, 3],
+    "assists": [28, 0],
+    "steals": [34, 0],
+    "players": {
+        "Bartu": [25, 5, 40.3, 7, 6.9],
+        "BatuG": [16, 16, 34.8, 21, 15.2],
+        "Deniz": [24, 12, 63.2, 31, 21.0],
+        "Serdar": [2, 7, 9.1, -5, -5.5],
+    },
+}
+
+
+def test_stats_match_reference_values(server_url: str) -> None:
+    sync_api = pytest.importorskip("playwright.sync_api")
+    with sync_api.sync_playwright() as p:
+        browser = p.chromium.launch(channel="msedge")
+        page = browser.new_page()
+        page.goto(f"{server_url}/istatistik.html")
+        result = page.evaluate(COMPUTE)
+        browser.close()
+    assert result == EXPECTED

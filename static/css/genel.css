@@ -1,0 +1,38 @@
+.last-game { display: flex; flex-direction: column; gap: 16px; padding: 18px 16px; }
+.scoreline { display: flex; align-items: center; justify-content: space-between; }
+.scoreline .side { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.scoreline .side:last-child { align-items: flex-end; }
+.scoreline .big { font-size: 64px; line-height: 0.9; }
+.scoreline .loser { color: var(--muted); }
+.scoreline .state { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; color: var(--sub); }
+.scoreline .state b { font-size: 12px; font-weight: 600; color: var(--accent); }
+.quarters { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.quarters div { border: 1px solid var(--border); border-radius: 10px; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.quarters span { font-size: 11px; font-weight: 600; color: var(--muted); }
+.quarters b { font-family: var(--display); font-size: 20px; font-weight: 600; }
+.quarters .lost { background: #fff; color: #000; }
+.quarters .lost span { color: #404040; }
+.lede { font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.lede strong { color: #fff; }
+.actions { display: flex; gap: 8px; }
+.actions .button { flex: 1; }
+.leader { border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.leader .k { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
+.leader .v { font-size: 40px; }
+.leader .who { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; }
+.more-link { align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; }
+.table tr.below > * { color: var(--sub); }
+.game-link { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.game-link > span { display: flex; flex-direction: column; gap: 4px; }
+.game-link .d { font-size: 12px; color: var(--muted); }
+.game-link .s { font-family: var(--display); font-weight: 600; font-size: 22px; }
+.game-link .l { font-size: 12px; color: var(--sub); }
+.next-game { border: 1px dashed var(--dash); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.next-game b { font-size: 14px; font-weight: 600; color: var(--text-2); }
+
+@media (min-width: 900px) {
+  .columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .last-game { padding: 24px; }
+  .scoreline .big { font-size: 96px; }
+  .leaders { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

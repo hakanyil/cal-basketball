@@ -1,0 +1,91 @@
+// Biten maçların toplamları: oyuncu özetleri, sıralama, rekorlar.
+
+import { doubleDigits, efficiency, gameScore, MIN_ATTEMPTS, MIN_GAMES, pts, reb, sumLines } from './metrics.js';
+import { playerLines, result, score, teamLines } from './game.js';
+
+/** En az bir biten maçta oynamış her oyuncu, ada göre sıralı. */
+export function seasonStats(model) {
+  const seasons = new Map();
+  for (const game of model.finishedGames) {
+    const teams = teamLines(game);
+    for (const row of playerLines(game)) {
+      if (!seasons.has(row.playerId)) {
+        seasons.set(row.playerId, { id: row.playerId, name: row.name, games: [] });
+      }
+      seasons.get(row.playerId).games.push({
+        game,
+        team: row.team,
+        line: row.line,
+        teamLine: teams[row.team],
+        score: score(game),
+        result: result(game, row.team),
+      });
+    }
+  }
+
+  return [...seasons.values()]
+    .map((s) => ({
+      ...s,
+      played: s.games.length,
+      line: sumLines(s.games.map((g) => g.line)),
+      teamLine: sumLines(s.games.map((g) => g.teamLine)),
+      wins: s.games.filter((g) => g.result === 'W').length,
+      losses: s.games.filter((g) => g.result === 'L').length,
+      lastTeam: s.games.at(-1).team,
+      doubles: s.games.filter((g) => doubleDigits(g.line) >= 2).length,
+      triples: s.games.filter((g) => doubleDigits(g.line) >= 3).length,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+}
+
+export const winRate = (s) => (s.played ? (100 * s.wins) / s.played : null);
+
+export const groupLine = (seasons) => sumLines(seasons.map((s) => s.line));
+
+export function metricValue(season, m, mode) {
+  const value = m.value(season.line);
+  if (value === null) return null;
+  return m.type === 'total' && mode === 'avg' ? value / season.played : value;
+}
+
+/**
+ * Bir istatistiğe göre sıralama. Yüzde ve oranlarda en az MIN_ATTEMPTS deneme,
+ * sezonda MIN_GAMES maç olduktan sonra ortalamada en az MIN_GAMES maç gerekir.
+ */
+export function ranking(seasons, m, mode, totalGames) {
+  const needGames = mode === 'avg' && totalGames >= MIN_GAMES ? MIN_GAMES : 0;
+  const rows = [];
+  const excluded = [];
+  for (const season of seasons) {
+    const value = metricValue(season, m, mode);
+    const tooFewShots = m.type === 'rate' && m.attempts(season.line) < MIN_ATTEMPTS;
+    if (value === null || tooFewShots || season.played < needGames) {
+      excluded.push({ season, reason: season.played < needGames ? 'games' : 'attempts' });
+    } else {
+      rows.push({ season, value });
+    }
+  }
+  rows.sort((a, b) => b.value - a.value || a.season.name.localeCompare(b.season.name, 'tr'));
+  return { rows, excluded, needGames };
+}
+
+export const RECORDS = [
+  { key: 'pts', label: 'Sayı', value: pts, clip: 'pts' },
+  { key: 'fg3m', label: 'Üçlük isabet', value: (l) => l.fg3m, clip: 'fg3', note: (l) => `${l.fg3a} denemede` },
+  { key: 'reb', label: 'Ribaund', value: reb, clip: 'reb' },
+  { key: 'ast', label: 'Asist', value: (l) => l.ast, clip: 'ast' },
+  { key: 'stl', label: 'Top çalma', value: (l) => l.stl, clip: 'stl' },
+  { key: 'blk', label: 'Blok', value: (l) => l.blk, clip: 'blk' },
+  { key: 'eff', label: 'Verimlilik (EFF)', value: efficiency },
+  { key: 'gs', label: 'Game Score', value: gameScore, decimals: 1 },
+];
+
+/** Oyuncunun tek maçlık en yüksekleri; grup rekoruna eşitse işaretlenir. */
+export function personalRecords(season, seasons) {
+  return RECORDS.map((record) => {
+    const best = season.games.reduce((top, g) => (!top || record.value(g.line) > record.value(top.line) ? g : top), null);
+    const value = record.value(best.line);
+    const groupBest = Math.max(...seasons.flatMap((s) => s.games.map((g) => record.value(g.line))));
+    return { ...record, value, entry: best, isGroupRecord: value > 0 && value === groupBest };
+  });
+}

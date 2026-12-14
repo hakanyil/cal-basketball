@@ -1,0 +1,21 @@
+.leader-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card-2); }
+.leader-card > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.leader-card .who { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; }
+.leader-card .sub { font-size: 13px; color: var(--sub); }
+.leader-card .big { font-size: 56px; color: var(--accent); }
+.list-head { display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.row { display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line); }
+.row .rank { width: 22px; flex: none; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.row .mid { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.row .who { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.row .who small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.row .track { height: 6px; border-radius: 3px; background: #1a1a1a; }
+.row .track div { height: 6px; border-radius: 3px; }
+.row .track .a { box-shadow: inset 0 0 0 1.5px #fff; }
+.row .track .b { background: #fff; }
+.row .big { min-width: 64px; text-align: right; font-size: 26px; }
+
+@media (min-width: 900px) {
+  main > * { width: 100%; max-width: 880px; margin-inline: auto; }
+  .chips { flex-wrap: wrap; overflow: visible; }
+}
