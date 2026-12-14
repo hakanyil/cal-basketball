@@ -204,7 +204,7 @@ En uzun seri: B 10-0 (3. çeyrek).
 | Genel bakış   | Son maç, liderler, son maçlar                                                    |
 | Maçlar        | Bütün maçlar yeniden eskiye: tarih, skor, iki takımın kadrosu, maçın sayı, asist, ribaund, top çalma, blok ve EFF liderleri |
 | Maç           | Skor, box score, skor akışı, çeyrekler, takım karşılaştırması, asist ve top çalma ilişkileri, olaydan videoya geçiş |
-| Oyuncu        | Ortalamalar, form ve gelişim grafiği (son 3 maç), şut, rekorlar, maç listesi      |
+| Oyuncu        | Ortalamalar, form ve gelişim grafiği (son 3 maç), şut, rekorlar, takım arkadaşları, maç listesi |
 | İstatistik    | Kategoriye göre sıralama; toplam / ortalama seçimi                                |
 | Karşılaştırma | Oyuncu–oyuncu ve maç–maç                                                        |
 
