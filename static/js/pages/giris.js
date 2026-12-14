@@ -2,28 +2,11 @@
 
 import { startPage } from '../components/page.js';
 import { playIcon } from '../components/bits.js';
+import { COURT } from '../components/court.js';
 import { longDate, upper, weekday } from '../format.js';
 import { html, mount } from '../html.js';
 import { score } from '../stats/game.js';
 import { difference, summary } from '../stats/story.js';
-
-const COURT = html`
-  <rect x="1" y="1" width="938" height="498" rx="2"></rect>
-  <line x1="470" y1="1" x2="470" y2="499"></line>
-  <circle cx="470" cy="250" r="60"></circle>
-  <circle cx="470" cy="250" r="20"></circle>
-  <rect x="1" y="170" width="189" height="160"></rect>
-  <rect x="750" y="170" width="189" height="160"></rect>
-  <circle cx="190" cy="250" r="60"></circle>
-  <circle cx="750" cy="250" r="60"></circle>
-  <path d="M1 30 L140 30 A237.5 237.5 0 0 1 140 470 L1 470"></path>
-  <path d="M939 30 L800 30 A237.5 237.5 0 0 0 800 470 L939 470"></path>
-  <path d="M52.5 210 A40 40 0 0 1 52.5 290"></path>
-  <path d="M887.5 210 A40 40 0 0 0 887.5 290"></path>
-  <line x1="40" y1="220" x2="40" y2="280"></line>
-  <line x1="900" y1="220" x2="900" y2="280"></line>
-  <circle cx="52.5" cy="250" r="7.5"></circle>
-  <circle cx="887.5" cy="250" r="7.5"></circle>`;
 
 /** Canlandırmada takım başına beş hareket yolu var; fazla oyuncu sahada gösterilmez. */
 const PER_TEAM = 5;

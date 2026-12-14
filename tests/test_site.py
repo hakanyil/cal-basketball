@@ -22,12 +22,19 @@ from app.export import export
 from app.main import app
 
 
+@pytest.fixture(scope="module", autouse=True)
+def planned_tables() -> None:
+    """TestClient uygulama açılışını (lifespan) çalıştırmaz; sitenin kendi tabloları burada kurulur."""
+    db.ensure_schema()
+
+
 def test_data_json() -> None:
     response = TestClient(app).get("/api/data.json")
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"players", "games", "rosters", "events"}
+    assert set(body) == {"players", "games", "rosters", "events", "planned_games", "planned_rosters", "editable"}
     assert body["events"]
+    assert body["editable"] is True
 
 
 def test_connection_is_read_only() -> None:
@@ -45,7 +52,84 @@ def test_export_writes_static_copy(tmp_path: Path) -> None:
     export(target)
     assert (target / "index.html").is_file()
     exported = json.loads((target / "api" / "data.json").read_text(encoding="utf-8"))
-    assert exported == TestClient(app).get("/api/data.json").json()
+    served = TestClient(app).get("/api/data.json").json()
+    assert served.pop("editable") is True  # yayında düzenleme düğmeleri görünmez
+    assert exported == served
+
+
+def planned_body(player_ids: list[int], venue: str = "Test sahası") -> dict[str, Any]:
+    half = len(player_ids) // 2
+    return {
+        "starts_at": "2030-01-02T17:30:00+00:00",
+        "venue": venue,
+        "players": [{"player_id": pid, "team": "A" if i < half else "B"} for i, pid in enumerate(player_ids)],
+    }
+
+
+def test_planned_game_crud() -> None:
+    client = TestClient(app, base_url="http://127.0.0.1")
+    ids = [p["id"] for p in client.get("/api/data.json").json()["players"]][:4]
+
+    created = client.post("/api/planned-games", json=planned_body(ids))
+    assert created.status_code == 201
+    game_id = created.json()["id"]
+    try:
+        body = client.get("/api/data.json").json()
+        game = next(g for g in body["planned_games"] if g["id"] == game_id)
+        assert game["venue"] == "Test sahası"
+        assert game["starts_at"].startswith("2030-01-02T")
+        assert sorted(r["player_id"] for r in body["planned_rosters"] if r["planned_game_id"] == game_id) == sorted(ids)
+
+        rows = {r["player_id"]: r for r in body["planned_rosters"] if r["planned_game_id"] == game_id}
+        assert rows[ids[0]]["position"] is None and rows[ids[0]]["captain"] is False
+
+        with_roles = planned_body(ids)
+        with_roles["players"][0] |= {"position": 1, "captain": True}
+        with_roles["players"][2] |= {"position": 5}
+        with_roles["maps_url"] = "  https://maps.app.goo.gl/AbC123  "
+        assert client.put(f"/api/planned-games/{game_id}", json=with_roles).status_code == 200
+        rows = {r["player_id"]: r for r in client.get("/api/data.json").json()["planned_rosters"]
+                if r["planned_game_id"] == game_id}
+        assert (rows[ids[0]]["position"], rows[ids[0]]["captain"]) == (1, True)
+        assert (rows[ids[2]]["position"], rows[ids[2]]["captain"]) == (5, False)
+        game = next(g for g in client.get("/api/data.json").json()["planned_games"] if g["id"] == game_id)
+        assert game["maps_url"] == "https://maps.app.goo.gl/AbC123"
+
+        updated = client.put(f"/api/planned-games/{game_id}", json=planned_body(ids[:2], venue="Yeni saha"))
+        assert updated.status_code == 200
+        body = client.get("/api/data.json").json()
+        assert next(g for g in body["planned_games"] if g["id"] == game_id)["venue"] == "Yeni saha"
+        assert sorted(r["player_id"] for r in body["planned_rosters"] if r["planned_game_id"] == game_id) == sorted(ids[:2])
+    finally:
+        assert client.delete(f"/api/planned-games/{game_id}").status_code == 204
+    assert all(g["id"] != game_id for g in client.get("/api/data.json").json()["planned_games"])
+    assert client.delete(f"/api/planned-games/{game_id}").status_code == 404
+
+
+def test_planned_game_rejects_bad_roster() -> None:
+    client = TestClient(app, base_url="http://127.0.0.1")
+    ids = [p["id"] for p in client.get("/api/data.json").json()["players"]][:2]
+    twice = planned_body(ids)
+    twice["players"].append({"player_id": ids[0], "team": "B"})
+    one_team = planned_body(ids)
+    for p in one_team["players"]:
+        p["team"] = "A"
+    missing = planned_body([ids[0], 999_999])
+    ids4 = [p["id"] for p in client.get("/api/data.json").json()["players"]][:4]
+    two_captains = planned_body(ids4)
+    for p in two_captains["players"][:2]:  # ikisi de A
+        p["captain"] = True
+    bad_position = planned_body(ids)
+    bad_position["players"][0]["position"] = 6
+    for url in ["javascript:alert(1)", "https://evil.example/maps", "http://maps.app.goo.gl/x", "https://google.com.evil.example/maps"]:
+        assert client.post("/api/planned-games", json=planned_body(ids) | {"maps_url": url}).status_code == 422, url
+    assert client.post("/api/planned-games", json=two_captains).status_code == 422
+    assert client.post("/api/planned-games", json=bad_position).status_code == 422
+    assert client.post("/api/planned-games", json=twice).status_code == 422
+    assert client.post("/api/planned-games", json=one_team).status_code == 422
+    assert client.post("/api/planned-games", json=planned_body(ids, venue="  ")).status_code == 422
+    assert client.post("/api/planned-games", json=missing).status_code == 400
+    assert client.post("/api/planned-games", json=planned_body(ids), headers={"Host": "evil.example"}).status_code == 400
 
 
 @pytest.fixture(scope="module")
@@ -199,3 +283,73 @@ def test_stats_match_reference_values(server_url: str) -> None:
         result = page.evaluate(COMPUTE)
         browser.close()
     assert result == EXPECTED
+
+
+# --- Gelecek maç: dengeleme, kalan süre, sahada diziliş ---
+
+PLANNING = """
+async (raw) => {
+  const { buildModel } = await import('./js/stats/model.js');
+  const t = await import('./js/stats/teams.js');
+  const rating = (o) => new Map(Object.entries(o).map(([k, v]) => [Number(k), v]));
+  const model = buildModel(raw);
+  const r = t.ratings(model);
+  const at = (iso) => t.nextPlanned(model, new Date(iso))?.id ?? null;
+  return {
+    even: t.balance([1, 2, 3, 4], rating({ 1: 10, 2: 8, 3: 6, 4: 4 })),
+    odd: t.balance([1, 2, 3], rating({ 1: 10, 2: 6, 3: 5 })),
+    ratings: [r.get(1), r.get(2), r.get(3)],
+    next: [at('2030-01-01T00:00:00Z'), at('2030-01-02T20:00:00Z'), at('2030-01-02T21:00:00Z')],
+    roster: model.planned[0].roster,
+  };
+}
+"""
+
+
+def test_balance_and_next_planned(server_url: str) -> None:
+    raw = synthetic([{"A": [1], "B": [2]}] * 2, [{1: 1}, {1: 3}])  # P1: 2 ve 6 sayı, P2: 0
+    raw["players"].append({"id": 3, "name": "P3", "active": True})  # hiç maçı yok
+    raw["planned_games"] = [{"id": 7, "starts_at": "2030-01-02T17:30:00+00:00", "venue": "Saha",
+                             "team_a_name": "Siyah", "team_b_name": "Beyaz"}]
+    raw["planned_rosters"] = [{"planned_game_id": 7, "player_id": 3, "team": "B", "position": None, "captain": False}]
+    result = run_in_browser(server_url, PLANNING, raw)
+    assert result["even"] == {"A": [1, 4], "B": [2, 3]}
+    assert result["odd"] == {"A": [1], "B": [2, 3]}
+    # Güç = maç başı Game Score: P1 iki maçta 2 ve 6 sayı (4 isabet, 4 deneme) → (8 + 1,6 − 2,8) / 2 = 3,4
+    assert result["ratings"] == [pytest.approx(3.4), 0, pytest.approx(1.7)]  # P3: grup ortalaması
+    assert result["next"] == [7, 7, None]  # başlangıçtan 3 saat sonra düşer
+    assert result["roster"] == [{"playerId": 3, "team": "B", "name": "P3", "position": None, "captain": False}]
+
+
+TIME_LEFT = """
+() => import('./js/format.js').then((f) => {
+  const now = new Date('2030-01-01T16:29:15Z');
+  return [f.timeLeft('2030-01-02T17:30:00Z', now), f.timeLeft('2030-01-01T16:29:14Z', now), f.countdown('2030-01-02T17:30:00Z', now)];
+})
+"""
+
+
+def test_time_left_counts_seconds(server_url: str) -> None:
+    left, past, text = run_in_browser(server_url, TIME_LEFT)
+    assert left == {"days": 1, "hours": 1, "minutes": 0, "seconds": 45}
+    assert past is None
+    assert text == "1g 01s 00dk"
+
+
+SPOTS = """
+() => import('./js/stats/teams.js').then((t) => {
+  const rating = new Map([[1, 10], [2, 9], [3, 8], [4, 7], [5, 6], [6, 5]]);
+  const players = [1, 2, 3, 4, 5, 6].map((id) => ({ playerId: id, position: id === 2 || id === 4 ? 5 : null }));
+  return {
+    spots: Object.fromEntries(t.courtSpots(players, rating)),
+    order: t.byRole(players, rating).map((p) => p.playerId),
+  };
+})
+"""
+
+
+def test_court_spots_follow_position_then_strength(server_url: str) -> None:
+    result = run_in_browser(server_url, SPOTS)
+    # İki pivottan güçlüsü (2) pivot noktasına; 4 kalanlarla güç sırasına girer; altıncı oyuncu kenara (5).
+    assert result["spots"] == {"1": 0, "2": 4, "3": 1, "4": 2, "5": 3, "6": 5}
+    assert result["order"] == [2, 4, 1, 3, 5, 6]  # pozisyonu olanlar önce, sonra güç

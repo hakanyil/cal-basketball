@@ -36,7 +36,7 @@
 
 /* --- Video --- */
 .sec-video { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 8px; }
-.sec-video.started { position: sticky; top: 0; z-index: 5; margin-inline: -20px; padding: 6px 20px; background: var(--bg); }
+.sec-video.started { position: sticky; top: var(--next-bar-h, 0px); z-index: 5; margin-inline: -20px; padding: 6px 20px; background: var(--bg); }
 .sec-video.started .video-hint { display: none; }
 .sec-video.started.stuck .screen { width: 72%; margin-inline: auto; }
 .screen { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #121212; border: 1px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; }

@@ -34,10 +34,34 @@ export function buildModel(raw) {
     }))
     .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
 
+  // Eski yayın kopyalarında planlanan maç anahtarları yoktur.
+  const plannedRosters = raw.planned_rosters ?? [];
+  const planned = (raw.planned_games ?? [])
+    .map((p) => ({
+      id: p.id,
+      startsAt: p.starts_at,
+      venue: p.venue,
+      mapsUrl: p.maps_url ?? null,
+      teams: { A: p.team_a_name, B: p.team_b_name },
+      roster: plannedRosters
+        .filter((r) => r.planned_game_id === p.id)
+        .map((r) => ({
+          playerId: r.player_id,
+          team: r.team,
+          name: players.get(r.player_id).name,
+          position: r.position ?? null,
+          captain: r.captain === true,
+        })),
+    }))
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.id - b.id);
+
   return {
     players,
     games,
     finishedGames: games.filter((g) => g.finished),
+    planned,
+    // Yalnızca yerel sunucu true gönderir; yayın kopyasında planlama düğmeleri gizlenir.
+    editable: raw.editable === true,
     nameOf: (id) => players.get(id)?.name ?? '?',
   };
 }

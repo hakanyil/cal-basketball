@@ -1,7 +1,10 @@
-// Her sayfanın ortak başlangıcı: üst menü, veri yükleme, hata durumu.
+// Her sayfanın ortak başlangıcı: üst menü, sonraki maç şeridi, veri yükleme, hata durumu.
 
 import { loadModel } from '../data.js';
+import { startTime } from '../format.js';
+import { startFlipClock } from './countdown.js';
 import { html, mount } from '../html.js';
+import { nextPlanned } from '../stats/teams.js';
 
 const LINKS = [
   { id: 'genel', href: 'genel.html', short: 'Genel', long: 'Genel bakış' },
@@ -31,6 +34,33 @@ function header(page, summary) {
     </div>`;
 }
 
+/**
+ * Sonraki maç şeridi: sayfanın en üstünde, kaydırınca da yerinde kalır (body'nin ilk çocuğu,
+ * position: sticky). Tıklanınca Maçlar'daki gelecek maç. Yüksekliği --next-bar-h ile bildirilir:
+ * maç sayfasındaki yapışkan video onun altında durur.
+ */
+function showNextBar(planned) {
+  const when = startTime(planned.startsAt);
+  const bar = document.createElement('div');
+  bar.className = 'next-bar';
+  mount(bar, html`
+    <a class="next-bar-in" href="maclar.html#gelecek">
+      <span class="next-info">
+        <span class="eyebrow">SONRAKİ MAÇ</span>
+        <span class="when"><span class="weekday">${when.weekday} </span>${when.short} · ${when.time}<span class="venue"> · ${planned.venue}</span></span>
+      </span>
+      <span class="next-clock"></span>
+    </a>`);
+  document.body.prepend(bar);
+  const setHeight = () => document.documentElement.style.setProperty('--next-bar-h', `${bar.offsetHeight}px`);
+  startFlipClock(bar.querySelector('.next-clock'), planned.startsAt, () => {
+    mount(bar.querySelector('.next-clock'), html`<b class="started">MAÇ BAŞLADI</b>`);
+    setHeight();
+  });
+  setHeight();
+  addEventListener('resize', setHeight);
+}
+
 /** render(model, main) veri yüklenince çağrılır. */
 export async function startPage(page, render) {
   const headerEl = document.getElementById('site-header');
@@ -45,6 +75,8 @@ export async function startPage(page, render) {
     const players = new Set(model.finishedGames.flatMap((g) => g.roster.map((r) => r.playerId)));
     summary = `${model.finishedGames.length} maç · ${players.size} oyuncu`;
     drawHeader();
+    const planned = nextPlanned(model);
+    if (planned) showNextBar(planned);
     if (!model.games.length) {
       mount(main, html`<p class="empty">Henüz kayıtlı maç yok.</p>`);
       return;
