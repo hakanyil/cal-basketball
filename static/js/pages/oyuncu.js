@@ -4,13 +4,13 @@ import { isWide, onLayoutChange, params, setParams, startPage } from '../compone
 import { dot, playIcon } from '../components/bits.js';
 import { drawChart } from '../components/chart.js';
 import { progressOption } from '../charts/progress.js';
-import { addDays, num, pct, shortDate } from '../format.js';
+import { addDays, num, pct, shortDate, upper } from '../format.js';
 import { html, mount } from '../html.js';
 import {
   astToRatio, efficiency, efgPct, fg2Pct, fg3Pct, fga, fgm, fgPct, gameScore, MIN_GAMES,
   percent, pointsPerShot, pts, reb, threeRate,
 } from '../stats/metrics.js';
-import { groupLine, personalRecords, seasonStats, winRate } from '../stats/season.js';
+import { form, FORM_GAMES, groupLine, personalRecords, seasonStats, winRate } from '../stats/season.js';
 
 const SERIES = [
   { key: 'pts', label: 'Sayı', name: 'sayı', value: pts },
@@ -28,6 +28,33 @@ function shot(label, note, value, average) {
       <div><span>${label} <small>${note}</small></span><b>${pct(value)}</b></div>
       <div class="track"><div class="value" style="width:${value ?? 0}%"></div>${average === null ? '' : html`<span class="avg" style="left:${average}%" title="Grup ortalaması ${pct(average)}"></span>`}</div>
     </div>`;
+}
+
+/** Form kutuları grafiğin düğmeleridir: basılan istatistik aşağıda maç maç çizilir. */
+function formSection(season) {
+  const rows = form(season, SERIES);
+  const enough = rows[0].recent !== null;
+  const box = (r, i) => {
+    if (!enough) {
+      return html`<span class="v">${num(r.overall, 1)}</span><small>maç başına</small>`;
+    }
+    const change = num(Math.abs(r.delta), 1);
+    const dir = change === num(0, 1) ? '' : r.delta > 0 ? 'up' : 'down';
+    const mark = { up: '▲', down: '▼', '': '=' }[dir];
+    return html`<span class="v">${num(r.recent, 1)}</span><small class="${dir}">${mark} ${change}</small><small>genel ${num(r.overall, 1)}</small>`;
+  };
+  return html`
+    <section class="section form" aria-labelledby="h-form">
+      <div class="head">
+        <h2 class="h2" id="h-form">Form</h2>
+        <span class="note">${enough ? `son ${FORM_GAMES} maç · genel ortalamaya göre` : `son ${FORM_GAMES} maç kıyası ${FORM_GAMES + 1}. maçtan sonra`}</span>
+      </div>
+      <div class="form-grid" role="group" aria-label="Grafikte gösterilen istatistik">
+        ${rows.map((r, i) => html`<button type="button" class="tile form-tile" data-series="${SERIES[i].key}" aria-pressed="false"><span class="k">${upper(SERIES[i].label)}</span>${box(r, i)}</button>`)}
+      </div>
+      <div class="chart" id="progress-chart" role="img" aria-label="Maç maç gelişim grafiği"></div>
+      <p class="note">Her maç bir nokta. ${enough ? `Turuncu: son ${FORM_GAMES} maç ve ortalaması. ` : ''}Kesik çizgi genel ortalama, ${MIN_GAMES} maçtan sonra görünür.</p>
+    </section>`;
 }
 
 function view(season, seasons) {
@@ -76,6 +103,8 @@ function view(season, seasons) {
           </div>
         </section>
 
+        ${formSection(season)}
+
         <section class="section" aria-labelledby="h-shots">
           <div class="head"><h2 class="h2" id="h-shots">Şut yüzdeleri</h2><span class="avg-key"><i></i>grup ortalaması</span></div>
           ${shot('2’lik', `${line.fg2m}/${line.fg2a}`, fg2Pct(line), fg2Pct(group))}
@@ -96,15 +125,6 @@ function view(season, seasons) {
       </div>
 
       <div class="stack">
-        <section class="section" aria-labelledby="h-progress">
-          <h2 class="h2" id="h-progress">Gelişim</h2>
-          <div class="chips" role="group" aria-label="Gösterilen istatistik">
-            ${SERIES.map((s) => html`<button type="button" class="chip" data-series="${s.key}">${s.label}</button>`)}
-          </div>
-          <div class="chart" id="progress-chart" role="img" aria-label="Maç maç gelişim grafiği"></div>
-          <p class="note">Her maç bir sütun ekler. ${MIN_GAMES} maçtan sonra ortalama çizgisi görünür.</p>
-        </section>
-
         <section aria-labelledby="h-records">
           <h2 class="h2" id="h-records">Kişisel rekorlar</h2>
           ${personalRecords(season, seasons).map((r) => html`
@@ -165,8 +185,10 @@ startPage('oyuncu', (model, main) => {
     // Az maçta grafik boş görünmesin diye sonraki haftalar için yer ayrılır.
     const slots = isWide() ? 6 : 4;
     const future = Array.from({ length: Math.max(0, slots - entries.length) }, (_, i) => shortDate(addDays(last, 7 * (i + 1))));
-    const average = entries.length >= MIN_GAMES ? entries.reduce((n, e) => n + e.value, 0) / entries.length : null;
-    drawChart(document.getElementById('progress-chart'), progressOption({ entries, future, average, decimals: 0, name: series.name }));
+    const { overall, recent } = form(season, [series])[0];
+    const average = entries.length >= MIN_GAMES ? overall : null;
+    drawChart(document.getElementById('progress-chart'),
+      progressOption({ entries, future, average, recent, recentCount: FORM_GAMES, decimals: 0, name: series.name }));
   }
 
   function render() {

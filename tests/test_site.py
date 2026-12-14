@@ -10,6 +10,7 @@ import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import psycopg
 import pytest
@@ -136,6 +137,57 @@ EXPECTED = {
         "Serdar": [2, 7, 9.1, -5, -5.5],
     },
 }
+
+
+def run_in_browser(server_url: str, script: str, arg: Any = None) -> Any:
+    sync_api = pytest.importorskip("playwright.sync_api")
+    with sync_api.sync_playwright() as p:
+        browser = p.chromium.launch(channel="msedge")
+        page = browser.new_page()
+        page.goto(f"{server_url}/index.html")
+        result = page.evaluate(script, arg)
+        browser.close()
+    return result
+
+
+def synthetic(rosters: list[dict[str, list[int]]], made: list[dict[int, int]]) -> dict[str, list[dict[str, Any]]]:
+    """DB'siz ham veri: rosters[i] i. maçın kadrosu, made[i] oyuncu başına 2'lik isabet sayısı."""
+    ids = sorted({pid for roster in rosters for team in roster.values() for pid in team})
+    events: list[dict[str, Any]] = []
+    for game_id, (roster, counts) in enumerate(zip(rosters, made), start=1):
+        team_of = {pid: team for team, pids in roster.items() for pid in pids}
+        for pid, n in counts.items():
+            for _ in range(n):
+                events.append({"id": len(events) + 1, "game_id": game_id, "player_id": pid, "team": team_of[pid],
+                               "type": "fg2_made", "quarter": 1, "time": float(len(events))})
+    return {
+        "players": [{"id": pid, "name": f"P{pid}", "active": True} for pid in ids],
+        "games": [{"id": i, "game_date": f"2026-11-{i:02d}", "team_a_name": "Siyah", "team_b_name": "Beyaz",
+                   "youtube_video_id": None, "status": "finished"} for i in range(1, len(rosters) + 1)],
+        "rosters": [{"game_id": i, "player_id": pid, "team": team}
+                    for i, roster in enumerate(rosters, start=1) for team, pids in roster.items() for pid in pids],
+        "events": events,
+    }
+
+
+FORM = """
+async (raws) => {
+  const { buildModel } = await import('./js/stats/model.js');
+  const { seasonStats, form } = await import('./js/stats/season.js');
+  const { pts } = await import('./js/stats/metrics.js');
+  return raws.map((raw) => form(seasonStats(buildModel(raw))[0], [{ key: 'pts', value: pts }]));
+}
+"""
+
+
+def test_form_compares_last_three_games(server_url: str) -> None:
+    roster = {"A": [1], "B": [2]}
+    four = synthetic([roster] * 4, [{1: 1}, {1: 2}, {1: 3}, {1: 4}])  # 2, 4, 6, 8 sayı
+    three = synthetic([roster] * 3, [{1: 1}, {1: 2}, {1: 3}])
+    assert run_in_browser(server_url, FORM, [four, three]) == [
+        [{"key": "pts", "recent": 6, "overall": 5, "delta": 1}],
+        [{"key": "pts", "recent": None, "overall": 4, "delta": None}],  # 3 maç: kıyas yok, ortalama var
+    ]
 
 
 def test_stats_match_reference_values(server_url: str) -> None:
