@@ -1,0 +1,50 @@
+.leader-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card-2); }
+.leader-card > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.leader-card .who { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; }
+.leader-card .sub { font-size: 13px; color: var(--sub); }
+.leader-card .big { font-size: 56px; color: var(--accent); }
+.list-head { display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.row { display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line); }
+.row .rank { width: 22px; flex: none; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.row .mid { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.row .who { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.row .who small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.row .track { height: 6px; border-radius: 3px; background: var(--line); }
+.row .track div { height: 6px; border-radius: 3px; }
+.row .track .a { background: var(--team-a); box-shadow: inset 0 0 0 1.5px var(--ring); }
+.row .track .b { background: var(--team-b); box-shadow: inset 0 0 0 1.5px var(--ring); }
+.row .big { min-width: 64px; text-align: right; font-size: 26px; }
+
+@media (min-width: 900px) {
+  main > * { width: 100%; max-width: 880px; margin-inline: auto; }
+  .chips { flex-wrap: wrap; overflow: visible; }
+}
+
+/* --- Podyum: ikinci, birinci, üçüncü --- */
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.step { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; }
+.step .who { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.step .big { font-size: 30px; }
+.step .block { width: 100%; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--border); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; background: var(--card); box-shadow: var(--shadow); }
+.step .block b { font-family: var(--display); font-size: 28px; line-height: 1; }
+.step .block small { font-size: 11px; color: var(--sub); }
+.p1 .big { font-size: 44px; color: var(--accent); }
+.p1 .block { height: 104px; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.p1 .block small { color: var(--on-accent); }
+.p3 .block { height: 44px; }
+.p3 .block small { display: none; }
+@keyframes stand { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  main.enter .step .block { transform-origin: bottom; animation: stand 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  main.enter .p1 .block { animation-delay: 0.15s; }
+}
+@media (min-width: 900px) {
+  .podium { gap: 16px; padding-inline: 80px; }
+  .step .big { font-size: 40px; }
+  .p1 .big { font-size: 64px; }
+  .step .block { height: 88px; }
+  .p1 .block { height: 140px; }
+  .p3 .block { height: 60px; }
+}
+/* Arena'da 3B podyum açılınca düz podyum gizlenir. */
+.scene-box:not(:empty) ~ #ranking .podium { display: none; }
