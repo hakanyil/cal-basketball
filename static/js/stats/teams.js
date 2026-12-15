@@ -31,20 +31,32 @@ function* combinations(list, k, start = 0, prefix = []) {
 /**
  * İki takımın güç toplamı en yakın olacak bölüşüm; tek sayıda bir takım bir kişi eksik.
  * Tam arama: ilk oyuncu A'da sabit tutulur, böylece bir bölüşümün aynası ayrıca denenmez (10 kişide 126).
+ * avoid (Map<oyuncu, 'A' | 'B'>, isteğe bağlı): önceki maçın takımları. Verilirse o maçta oynayanları
+ * aynı biçimde ayıran bölüşüm (aynası dahil) elenir; başka bölüşüm yoksa yine de en dengelisi döner.
  */
-export function balance(ids, rating) {
+export function balance(ids, rating, avoid = null) {
   if (ids.length < 2) return { A: [...ids], B: [] };
   const [first, ...rest] = ids;
   const total = strength(ids, rating);
   const sizes = new Set([Math.floor(ids.length / 2), Math.ceil(ids.length / 2)]);
+  const known = avoid ? ids.filter((id) => avoid.has(id)) : [];
+  const repeats = (A) => {
+    if (known.length < 2) return false;
+    const inA = new Set(A);
+    const flipped = inA.has(known[0]) !== (avoid.get(known[0]) === 'A');
+    return known.every((id) => (inA.has(id) !== (avoid.get(id) === 'A')) === flipped);
+  };
   let best = null;
+  let bestNew = null;
   for (const size of sizes) {
     for (const chosen of combinations(rest, size - 1)) {
       const A = [first, ...chosen];
       const diff = Math.abs(total - 2 * strength(A, rating));
       if (!best || diff < best.diff) best = { A, diff };
+      if (!repeats(A) && (!bestNew || diff < bestNew.diff)) bestNew = { A, diff };
     }
   }
+  best = bestNew ?? best;
   const inA = new Set(best.A);
   return { A: ids.filter((id) => inA.has(id)), B: ids.filter((id) => !inA.has(id)) };
 }

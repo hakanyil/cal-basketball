@@ -34,6 +34,9 @@
 .roster small { color: var(--muted); font-variant-numeric: tabular-nums; }
 .planned-card .actions, .planned-form .actions { display: flex; gap: 8px; }
 .planned-card .actions .button, .planned-form .actions .button { flex: 1; }
+/* Dar ekranda iki düğme başlığın altına iner. */
+.planned-form .head { flex-wrap: wrap; }
+.planned-form .head .button { white-space: nowrap; }
 .next-empty { border: 1px dashed var(--dash); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--muted); }
 .next-empty b { font-size: 14px; font-weight: 600; color: var(--text-2); }
 .planned-form input.select { color-scheme: dark; font-weight: 500; }

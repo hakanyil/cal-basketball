@@ -298,6 +298,8 @@ async (raw) => {
   return {
     even: t.balance([1, 2, 3, 4], rating({ 1: 10, 2: 8, 3: 6, 4: 4 })),
     odd: t.balance([1, 2, 3], rating({ 1: 10, 2: 6, 3: 5 })),
+    fresh: t.balance([1, 2, 3, 4], rating({ 1: 10, 2: 8, 3: 6, 4: 4 }), new Map([[1, 'B'], [4, 'B'], [2, 'A'], [3, 'A']])),
+    forced: t.balance([1, 2], rating({ 1: 10, 2: 8 }), new Map([[1, 'A'], [2, 'B']])),
     ratings: [r.get(1), r.get(2), r.get(3)],
     next: [at('2030-01-01T00:00:00Z'), at('2030-01-02T20:00:00Z'), at('2030-01-02T21:00:00Z')],
     roster: model.planned[0].roster,
@@ -315,6 +317,9 @@ def test_balance_and_next_planned(server_url: str) -> None:
     result = run_in_browser(server_url, PLANNING, raw)
     assert result["even"] == {"A": [1, 4], "B": [2, 3]}
     assert result["odd"] == {"A": [1], "B": [2, 3]}
+    # Önceki maç {1,4} – {2,3} (aynası): en dengeli bölüşüm elenir, sıradaki en iyi {1,3} – {2,4} gelir.
+    assert result["fresh"] == {"A": [1, 3], "B": [2, 4]}
+    assert result["forced"] == {"A": [1], "B": [2]}  # başka bölüşüm yoksa aynısı
     # Güç = maç başı Game Score: P1 iki maçta 2 ve 6 sayı (4 isabet, 4 deneme) → (8 + 1,6 − 2,8) / 2 = 3,4
     assert result["ratings"] == [pytest.approx(3.4), 0, pytest.approx(1.7)]  # P3: grup ortalaması
     assert result["next"] == [7, 7, None]  # başlangıçtan 3 saat sonra düşer
