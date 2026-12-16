@@ -162,7 +162,7 @@ function plannedForm(game, picks, model, rating) {
         <input id="maps" class="select" name="maps" type="url" inputmode="url" maxlength="500" placeholder="https://maps.app.goo.gl/…" value="${game?.mapsUrl ?? ''}" autocomplete="off">
         <span class="note">Maps'te sahayı aç, Paylaş → Bağlantıyı kopyala. Boş bırakılırsa saha adıyla arama açılır.</span></div>
       <div class="lineup-wrap">${lineupCourt(TEAMS, lineup, rating)}</div>
-      <div class="head"><span class="eyebrow">TAKIMLAR · kartları sürükle</span><button type="button" class="button" data-balance>Dengele</button></div>
+      <div class="head"><span class="eyebrow">TAKIMLAR · kartları sürükle</span><span class="actions"><button type="button" class="button" data-fresh title="Takımları sıfırdan kurar; son maçın takımlarından farklı olur">Dengeli takım oluştur</button><button type="button" class="button" data-balance>Dengele</button></span></div>
       <div class="teams-grid">${zone('A')}${zone('B')}</div>
       <div class="zone pool" data-zone="">
         <div class="zone-head"><span class="eyebrow">HAVUZ · maçta olmayanlar</span><span class="note">${pool.length} oyuncu</span></div>
@@ -303,6 +303,18 @@ function plannedSection(model, target) {
       const was = pick.captain;
       for (const other of picks.values()) if (other.team === pick.team) other.captain = false;
       pick.captain = !was;
+      render();
+    } else if (button.dataset.fresh !== undefined) {
+      // Sıfırdan: takımlardaki oyuncular (yoksa son maça gelenler) en dengeli biçimde, son maçın takımlarından farklı bölünür.
+      const last = model.finishedGames.at(-1);
+      const pool = picks.size >= 2 ? [...picks.keys()] : (last?.roster ?? []).map((r) => r.playerId).filter((id) => model.players.get(id)?.active);
+      if (pool.length < 2) {
+        showError('Dengeli takım için en az iki oyuncu gerekir.');
+        return;
+      }
+      const coming = pool.sort((a, b) => rating.get(b) - rating.get(a));
+      const split = balance(coming, rating, last ? new Map(last.roster.map((r) => [r.playerId, r.team])) : null);
+      picks = new Map(['A', 'B'].flatMap((team) => split[team].map((id) => [id, { team, position: null, captain: false }])));
       render();
     } else if (button.dataset.balance !== undefined) {
       // En güçlü oyuncu ilk sırada: dengeleme onu Siyah'a koyar. Havuza dokunulmaz.

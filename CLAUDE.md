@@ -222,7 +222,8 @@ En uzun seri: B 10-0 (3. çeyrek).
 Maçlar sayfasının en üstünde **gelecek maç** bölümü vardır: saha, saat, sahada diziliş (pozisyona,
 yoksa güce göre; kaptanlar takım adının altında), Siyah/Beyaz kadro ve güç farkı. Yerelde oluştur/düzenle:
 2×5 sürüklenebilir kart (pozisyon, kaptan), altında havuz (maçta olmayanlar), Dengele (maç başı Game
-Score'a göre tam arama). Her sayfanın üstünde sonraki maç şeridi ve sayaç vardır (V-4).
+Score'a göre tam arama), Dengeli takım oluştur (sıfırdan kurar; takımlar boşsa son maça gelenlerle, son maçın
+takımlarından farklı en dengeli bölüşüm). Her sayfanın üstünde sonraki maç şeridi ve sayaç vardır (V-4).
 
 DB'de az maç var (Aralık 2026'da 4). Her sayfa tek maçla da anlamlı görünmelidir. Oyuncu
 sayfasındaki gelişim grafiği, tasarıma uyularak tek maçta da gelecek maçların boş
