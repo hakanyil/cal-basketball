@@ -16,6 +16,10 @@
 .lede strong { color: #fff; }
 .actions { display: flex; gap: 8px; }
 .actions .button { flex: 1; }
+.mvp { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px; }
+.mvp .button { padding: 0 12px; white-space: nowrap; }
+.mvp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mvp-name { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 36px; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
 .leader { border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .leader .k { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
 .leader .v { font-size: 40px; }

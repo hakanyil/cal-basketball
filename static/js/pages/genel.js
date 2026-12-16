@@ -7,7 +7,7 @@ import { html, mount } from '../html.js';
 import { playerLines, quarterScores, score, winner } from '../stats/game.js';
 import { efficiency, metric, pts } from '../stats/metrics.js';
 import { ranking, seasonStats, winRate } from '../stats/season.js';
-import { difference, summary } from '../stats/story.js';
+import { difference, highlights, summary } from '../stats/story.js';
 
 const LEADERS = [
   { key: 'pts', label: 'SAYI' },
@@ -40,6 +40,27 @@ function lastGame(game) {
       <div class="actions">
         <a class="button primary" href="${href}">Maçın tamamı</a>
         ${game.videoId ? html`<a class="button" href="${href}#video">${playIcon()}Videoyu izle</a>` : ''}
+      </div>
+    </section>`;
+}
+
+/** Son maçın en verimlisi: maç sayfasındaki "Öne çıkanlar"ın ilk kartı. */
+function playerOfWeek(game) {
+  const card = highlights(game)[0];
+  if (!card) return '';
+  const { playerId, name, team } = card.row;
+  return html`
+    <section class="card mvp" aria-labelledby="h-mvp">
+      <span class="eyebrow" id="h-mvp">HAFTANIN OYUNCUSU · ${upper(longDate(game.date))}</span>
+      <div class="mvp-head">
+        <a class="mvp-name" href="oyuncu.html?id=${playerId}">${dot(team)}${name}</a>
+        ${card.badge ? html`<span class="badge">${card.badge}</span>` : ''}
+      </div>
+      <div class="star-stats">${card.stats.map((s) => html`<span><b class="${s.accent ? 'accent' : ''}">${s.value}</b><small>${s.label}</small></span>`)}</div>
+      <p class="lede">${card.text}</p>
+      <div class="actions">
+        <a class="button" href="oyuncu.html?id=${playerId}">Profil</a>
+        ${game.videoId ? html`<a class="button" href="mac.html?id=${game.id}&oyuncu=${playerId}&tur=${card.clip}">${playIcon()}${card.action}</a>` : ''}
       </div>
     </section>`;
 }
@@ -101,6 +122,7 @@ startPage('genel', (model, main) => {
     <div class="columns stack">
       <div class="stack">
         ${totalGames ? lastGame(model.finishedGames.at(-1)) : html`<p class="empty">Henüz biten maç yok.</p>`}
+        ${totalGames ? playerOfWeek(model.finishedGames.at(-1)) : ''}
         <section class="section" aria-labelledby="h-leaders">
           <div class="head">
             <div>
