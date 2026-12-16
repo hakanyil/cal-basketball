@@ -25,7 +25,6 @@
 .leader .v { font-size: 40px; }
 .leader .who { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; }
 .more-link { align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; }
-.table tr.below > * { color: var(--sub); }
 .game-link { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .game-link > span { display: flex; flex-direction: column; gap: 4px; }
 .game-link .d { font-size: 12px; color: var(--muted); }

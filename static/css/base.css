@@ -99,6 +99,7 @@ main > *, .stack > * { min-width: 0; }
 .table thead th { height: 34px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); }
 .table tbody th { font-weight: 500; }
 .table tbody tr:last-child > * { border-bottom: none; }
+.table tr.below > * { color: var(--sub); }
 
 /* --- Karşılaştırma satırları --- */
 .compare-row { display: flex; flex-direction: column; gap: 6px; }

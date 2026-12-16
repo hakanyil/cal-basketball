@@ -10,7 +10,9 @@ import {
   astToRatio, efficiency, efgPct, fg2Pct, fg3Pct, fga, fgm, fgPct, gameScore, MIN_GAMES,
   percent, pointsPerShot, pts, reb, threeRate,
 } from '../stats/metrics.js';
-import { form, FORM_GAMES, groupLine, personalRecords, seasonStats, winRate } from '../stats/season.js';
+import {
+  form, FORM_GAMES, groupLine, MIN_TOGETHER, personalRecords, seasonStats, teammates, winRate,
+} from '../stats/season.js';
 
 const SERIES = [
   { key: 'pts', label: 'Sayı', name: 'sayı', value: pts },
@@ -55,6 +57,30 @@ function formSection(season) {
       <div class="chart" id="progress-chart" role="img" aria-label="Maç maç gelişim grafiği"></div>
       <p class="note">Her maç bir nokta. ${enough ? `Turuncu: son ${FORM_GAMES} maç ve ortalaması. ` : ''}Kesik çizgi genel ortalama, ${MIN_GAMES} maçtan sonra görünür.</p>
     </section>`;
+}
+
+function mateTable(season) {
+  const mates = teammates(season);
+  if (!mates.length) return html`<p class="note">Henüz kimseyle aynı takımda ${MIN_TOGETHER} maç oynamadı.</p>`;
+  return html`
+    <div class="table-card mates">
+      <table class="table">
+        <thead><tr><th scope="col">OYUNCU</th><th scope="col" class="harmony">UYUM</th><th scope="col">MAÇ</th><th scope="col">G–M</th><th scope="col" class="wide-only">%</th><th scope="col">FARK</th><th scope="col">ASİST</th></tr></thead>
+        <tbody>${mates.map((m) => {
+          const margin = m.margin / m.played;
+          return html`
+          <tr class="${winRate(m) < 50 ? 'below' : ''}">
+            <th scope="row"><a href="oyuncu.html?id=${m.id}">${m.name}</a></th>
+            <td class="harmony"><b>${pct(m.harmony, 0)}</b></td>
+            <td>${m.played}</td><td>${m.wins}–${m.losses}</td><td class="wide-only"><b>${num(winRate(m))}</b></td>
+            <td>${margin > 0 ? '+' : ''}${num(margin, 1)}</td><td>${m.given} / ${m.received}</td>
+          </tr>`;
+        })}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">FARK: birlikteyken takımın maç başı skor farkı. ASİST: ${season.name} verdi / aldı (video süresinden eşleştirilir).
+      UYUM: %40 galibiyet, %35 skor farkı (±20 sayı tavan), %25 karşılıklı asist (maç başı 3 tavan). 2–3 maçlık ikililerde değer oynaktır.</p>`;
 }
 
 function view(season, seasons) {
@@ -136,6 +162,14 @@ function view(season, seasons) {
               </div>
               ${clipLink(r)}
             </div>`)}
+        </section>
+
+        <section class="section" aria-labelledby="h-mates">
+          <div>
+            <h2 class="h2" id="h-mates">Takım arkadaşları</h2>
+            <span class="note">Aynı takımda en az ${MIN_TOGETHER} maç</span>
+          </div>
+          ${mateTable(season)}
         </section>
 
         <section class="section games" aria-labelledby="h-games">

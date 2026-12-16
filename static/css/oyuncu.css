@@ -32,6 +32,10 @@
 .games .when { display: flex; flex-direction: column; gap: 2px; }
 .games .when small { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); }
 .watch { height: 36px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-2); border-radius: 999px; font-size: 12px; font-weight: 600; }
+.table .harmony { color: var(--accent); }
+.table .harmony b { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--accent); }
+.mates { overflow-x: auto; }
+.mates .table th, .mates .table td { white-space: nowrap; }
 
 @media (min-width: 900px) {
   .picker { max-width: 360px; }

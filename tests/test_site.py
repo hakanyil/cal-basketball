@@ -190,6 +190,33 @@ def test_form_compares_last_three_games(server_url: str) -> None:
     ]
 
 
+TEAMMATES = """
+async (raw) => {
+  const { buildModel } = await import('./js/stats/model.js');
+  const { seasonStats, teammates } = await import('./js/stats/season.js');
+  const p1 = seasonStats(buildModel(raw)).find((s) => s.id === 1);
+  const rounded = (list) => list.map((m) => ({ ...m, harmony: Math.round(m.harmony * 100) / 100 }));
+  return [rounded(teammates(p1)), rounded(teammates(p1, 1))];
+}
+"""
+
+
+def test_teammates_counts_games_on_same_team(server_url: str) -> None:
+    raw = synthetic(
+        [{"A": [1, 2], "B": [3, 4]}, {"A": [1, 2], "B": [3, 4]}, {"A": [1, 3], "B": [2, 4]}],
+        [{1: 1}, {3: 1}, {1: 1}],  # A, B, A kazanır; her maç 2-0
+    )
+    # 1. maçta P1'in isabetinden 0,5 sn önce P2'nin asisti: P2 → P1.
+    raw["events"].append({"id": 99, "game_id": 1, "player_id": 2, "team": "A", "type": "assist", "quarter": 1, "time": -0.5})
+    # Uyum = 0,40 × galibiyet % + 0,35 × (50 + 2,5 × maç başı fark) + 0,25 × (maç başı karşılıklı asist / 3 × 100)
+    # P2: 0,4×50 + 0,35×50 + 0,25×16,67 = 41,67 · P3: 0,4×100 + 0,35×55 + 0 = 59,25
+    p2 = {"id": 2, "name": "P2", "played": 2, "wins": 1, "losses": 1, "margin": 0, "given": 0, "received": 1,
+          "harmony": 41.67}
+    p3 = {"id": 3, "name": "P3", "played": 1, "wins": 1, "losses": 0, "margin": 2, "given": 0, "received": 0,
+          "harmony": 59.25}
+    assert run_in_browser(server_url, TEAMMATES, raw) == [[p2], [p3, p2]]
+
+
 def test_stats_match_reference_values(server_url: str) -> None:
     sync_api = pytest.importorskip("playwright.sync_api")
     with sync_api.sync_playwright() as p:
