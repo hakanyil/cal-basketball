@@ -42,6 +42,22 @@ export const winRate = (s) => (s.played ? (100 * s.wins) / s.played : null);
 
 export const groupLine = (seasons) => sumLines(seasons.map((s) => s.line));
 
+export const FORM_GAMES = 3;
+
+/**
+ * Son FORM_GAMES maçın maç başı değeri ile genel ortalama. values: [{ key, value(line) }].
+ * Oyuncu FORM_GAMES maçtan fazla oynamadıysa recent ve delta null: "son 3" bütün maçları kapsardı.
+ */
+export function form(season, values) {
+  const enough = season.played > FORM_GAMES;
+  const recentLine = sumLines(season.games.slice(-FORM_GAMES).map((g) => g.line));
+  return values.map(({ key, value }) => {
+    const overall = value(season.line) / season.played;
+    const recent = enough ? value(recentLine) / FORM_GAMES : null;
+    return { key, recent, overall, delta: enough ? recent - overall : null };
+  });
+}
+
 export function metricValue(season, m, mode) {
   const value = m.value(season.line);
   if (value === null) return null;
