@@ -6,7 +6,8 @@ Arkadaş grubunun haftalık basket maçlarının istatistiklerini gösteren web 
 Veriyi, kardeş proje olan kayıt tool'u üretir:
 `C:\Users\hkany\Desktop\python\basketball_stats` (şeması: `db/schema.sql`, bağlamı: `CLAUDE.md`).
 
-- Bu site veriyi **yalnızca okur**. Maç ve olay girişi kayıt tool'unda yapılır.
+- Bu site istatistik verisini **yalnızca okur**. Maç ve olay girişi kayıt tool'unda yapılır.
+  Tek istisna gelecek maç planıdır (V-4): yerel sitede oluşturulur, sitenin kendi tablolarına yazılır.
 - Önce yerelde çalışır. Sonraki hedef internette yayınlamaktır.
 - Kayıt tool'unun koduna ve şemasına, kullanıcı istemeden dokunulmaz.
 
@@ -31,6 +32,7 @@ Veriyi, kardeş proje olan kayıt tool'u üretir:
 | V-1 | Yayın biçimi     | Salt okunur statik kopya. PostgreSQL internete açılmaz                   |
 | V-2 | Bitmemiş maçlar  | Maç sayfasında görünür; ortalama, sıralama ve rekorlara katılmaz         |
 | V-3 | Port             | `127.0.0.1:8770` (8765 kayıt tool'unun, 8766 başka bir programın)        |
+| V-4 | Gelecek maç      | Yerelde oluşturulur, düzenlenir (15 Aralık 2026). Sitenin kendi tabloları; yayında yalnızca görünür. Sonraki maç şeridi her sayfanın en üstünde yapışkan; sayaç saniyeli, takvim yaprağı rakamlı |
 
 **Yayın (12 Aralık 2026):** linki bilen herkes girer, giriş kontrolü yoktur
 (`index.html` yalnızca karşılama sayfasıdır). Arama motorlarına kapalıdır
@@ -51,7 +53,8 @@ olarak yüklenir, bütün hesaplar ve filtreler tarayıcıda çalışır.
 
 **Uyulacak kurallar** (React'e geçişi ve statik yayını mümkün kılar):
 
-1. FastAPI yalnızca JSON ve statik dosya sunar, HTML üretmez.
+1. FastAPI yalnızca JSON ve statik dosya sunar, HTML üretmez. Tek yazma, planlanan maç
+   uçlarıdır (`/api/planned-games`): yalnızca yerel adresten (`127.0.0.1`, `localhost`) çağrılır.
 2. Hesaplar `static/js/stats/` altındadır: saf fonksiyonlar, DOM'a ve ECharts'a dokunmaz.
 3. Her grafik ve kart ayrı bir fonksiyondur. Grafik fonksiyonları ECharts `option` nesnesi döndürür.
 4. Bir istatistiğin formülü tek yerde tanımlanır, sayfalarda tekrar yazılmaz.
@@ -68,11 +71,12 @@ basketball_web/
 ├── .env / .env.example     ← DB bağlantısı; .env git'e girmez
 ├── baslat.bat
 ├── yayinla.bat             ← statik kopyayı `yayin/` klasörüne üretir (git'e girmez)
+├── db/gelecek_mac.sql      ← sitenin kendi tabloları (planlanan maç); açılışta kendiliğinden kurulur
 ├── app/
 │   ├── main.py             ← /api/data.json + statik dosyalar
 │   ├── config.py
 │   ├── export.py           ← statik kopya
-│   └── db.py               ← salt okunur bağlantı, ham verinin okunması
+│   └── db.py               ← salt okunur bağlantı, ham verinin okunması; planlanan maç yazma
 ├── static/
 │   ├── index.html  genel.html  maclar.html  mac.html  oyuncu.html  istatistik.html  karsilastir.html
 │   ├── css/  fonts/  img/
@@ -100,6 +104,12 @@ kullanır, `requirements-dev.txt` gerekir).
 Tablolar: `players`, `games`, `game_players`, `events`. Takımlar `A` / `B` koduyla
 tutulur; görünen isimler `games.team_a_name` / `team_b_name` (varsayılan Siyah / Beyaz).
 
+Sitenin kendi tabloları (`db/gelecek_mac.sql`): `planned_games` (saha, `starts_at`) ve
+`planned_game_players` (oyuncu, takım, maça özel pozisyon 1–5 ve kaptan; takım başına en çok bir kaptan). Sahanın Google Maps bağlantısı
+(`maps_url`) isteğe bağlıdır; yalnızca Google Maps adresleri kabul edilir, yoksa saha adıyla arama açılır. Kayıt tool'unun tablolarına dokunmaz. Planlanan maç,
+başlangıcından 3 saat sonra listeden düşer. `data.json`'daki `editable: true` yalnızca yerel
+sunucudan gelir; yayın kopyasında yoktur ve oluştur/düzenle düğmeleri gizlenir.
+
 Olay türleri: `fg2_made`, `fg2_miss`, `fg3_made`, `fg3_miss`, `assist`,
 `off_rebound`, `def_rebound`, `steal`, `turnover`, `block`.
 
@@ -112,7 +122,8 @@ Olay türleri: `fg2_made`, `fg2_miss`, `fg3_made`, `fg3_miss`, `assist`,
 - `video_time_sec` oyun saati değil **video** süresidir, çeyrek aralarını da içerir.
 - `quarter` 5 ve üzeri uzatmadır.
 - `players.active = false` olan oyuncuların geçmiş istatistikleri gösterilmeye devam eder.
-- Bağlantı `default_transaction_read_only=on` ile açılır.
+- Bağlantı `default_transaction_read_only=on` ile açılır. Yazma bağlantısı yalnızca `db.py`'deki
+  planlanan maç fonksiyonlarında açılır.
 
 ---
 
@@ -208,7 +219,12 @@ En uzun seri: B 10-0 (3. çeyrek).
 | İstatistik    | Kategoriye göre sıralama; toplam / ortalama seçimi                                |
 | Karşılaştırma | Oyuncu–oyuncu ve maç–maç                                                        |
 
-DB'de şimdilik tek maç var. Her sayfa tek maçla da anlamlı görünmelidir. Oyuncu
+Maçlar sayfasının en üstünde **gelecek maç** bölümü vardır: saha, saat, sahada diziliş (pozisyona,
+yoksa güce göre; kaptanlar takım adının altında), Siyah/Beyaz kadro ve güç farkı. Yerelde oluştur/düzenle:
+2×5 sürüklenebilir kart (pozisyon, kaptan), altında havuz (maçta olmayanlar), Dengele (maç başı Game
+Score'a göre tam arama). Her sayfanın üstünde sonraki maç şeridi ve sayaç vardır (V-4).
+
+DB'de az maç var (Aralık 2026'da 4). Her sayfa tek maçla da anlamlı görünmelidir. Oyuncu
 sayfasındaki gelişim grafiği, tasarıma uyularak tek maçta da gelecek maçların boş
 yerleriyle gösterilir.
 
@@ -227,6 +243,7 @@ Her adım bitince çalıştığı doğrulanır ve işaretlenir.
 - [x] **6. İstatistik ve Genel bakış sayfaları**
 - [x] **7. Karşılaştırma sayfası**
 - [x] **8. Yayın:** statik kopya, erişim kararı ve ilk yükleme (12 Aralık 2026)
+- [x] **9. Gelecek maç:** yerelde oluşturma, dengeli takım önerisi, ana ekran sayacı (15 Aralık 2026)
 
 ---
 

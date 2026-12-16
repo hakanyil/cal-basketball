@@ -31,6 +31,45 @@ export const mediumDate = (iso) => formatDate(iso, { day: 'numeric', month: 'sho
 export const shortDate = (iso) => formatDate(iso, { day: 'numeric', month: 'short' });
 export const weekday = (iso) => formatDate(iso, { weekday: 'long' });
 
+/** Saat dilimli tarih-saat (planlanan maç) cihazın yerel saatiyle. */
+export function startTime(iso) {
+  const date = new Date(iso);
+  const part = (options) => new Intl.DateTimeFormat('tr-TR', options).format(date);
+  return {
+    date: part({ day: 'numeric', month: 'long', year: 'numeric' }),
+    short: part({ day: 'numeric', month: 'long' }),
+    weekday: part({ weekday: 'long' }),
+    time: part({ hour: '2-digit', minute: '2-digit' }),
+  };
+}
+
+/** <input type="datetime-local"> değeri: yerel saatle "2026-12-17T20:30". */
+export function localInputValue(iso) {
+  const d = new Date(iso);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Başlangıca kalan süre { days, hours, minutes, seconds }; başlangıç geçtiyse null. */
+export function timeLeft(iso, now = new Date()) {
+  const left = Math.floor((Date.parse(iso) - now.getTime()) / 1000);
+  if (left < 0) return null;
+  return {
+    days: Math.floor(left / 86400),
+    hours: Math.floor(left / 3600) % 24,
+    minutes: Math.floor(left / 60) % 60,
+    seconds: left % 60,
+  };
+}
+
+/** Kalan süre "1g 04s 12dk"; başlangıç geçtiyse null. */
+export function countdown(iso, now = new Date()) {
+  const left = timeLeft(iso, now);
+  if (!left) return null;
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${left.days}g ${pad(left.hours)}s ${pad(left.minutes)}dk`;
+}
+
 export function addDays(iso, days) {
   const date = parseDate(iso);
   date.setUTCDate(date.getUTCDate() + days);

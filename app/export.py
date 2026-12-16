@@ -14,6 +14,7 @@ OUTPUT_DIR: Path = config.ROOT / "yayin"
 def export(target: Path = OUTPUT_DIR) -> dict[str, int]:
     """Kopyayı baştan yazar; her tablodaki satır sayısını döndürür."""
     # Veri önce okunur: veritabanı kapalıysa eldeki kopya bozulmaz.
+    db.ensure_schema()
     data = db.load_data()
     if target.exists():
         shutil.rmtree(target)
