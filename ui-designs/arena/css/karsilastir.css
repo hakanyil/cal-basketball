@@ -1,0 +1,26 @@
+.pickers .field:first-child .select { border: 1.5px solid var(--text); }
+.pickers .field:last-child .select { border: 1.5px solid var(--accent); }
+.pickers label { display: flex; align-items: center; gap: 6px; }
+.pickers label i { width: 14px; height: 6px; border-radius: 3px; background: var(--team-b); box-shadow: inset 0 0 0 1.5px var(--ring); }
+.pickers .field:last-child label i { background: var(--accent); box-shadow: none; }
+.wins { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card-2); }
+.wins > div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--sub); }
+.wins > div:last-child { align-items: flex-end; }
+.wins .big { font-size: 44px; color: var(--text); }
+.wins > div:last-child .big { color: var(--accent); }
+.wins > span { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); text-align: center; }
+.rows .compare-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rows .compare-row .values { font-size: 15px; }
+.game-card { border: 1px solid var(--text); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.game-card.second { border-color: var(--accent); }
+.game-card.placeholder { border: 1px dashed var(--dash); justify-content: center; font-size: 14px; color: var(--sub); }
+.game-card .select { height: 40px; font-size: 14px; }
+.game-card .big { font-size: 24px; }
+.ghost { display: flex; flex-direction: column; gap: 10px; opacity: 0.5; }
+.ghost div { height: 12px; border-radius: 6px; background: var(--line); }
+.chart { width: 100%; height: 220px; }
+
+@media (min-width: 900px) {
+  main > * { width: 100%; max-width: 880px; margin-inline: auto; }
+  .chart { height: 280px; }
+}

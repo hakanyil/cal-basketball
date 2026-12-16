@@ -1,0 +1,234 @@
+:root {
+  --bg: #000000;
+  --card: #0a0a0a;
+  --card-2: #0d0d0d;
+  --line: #1f1f1f;
+  --border: #262626;
+  --border-2: #333333;
+  --dash: #404040;
+  --text: #ffffff;
+  --text-2: #d4d4d4;
+  --sub: #a3a3a3;
+  --muted: #8c8c8c;
+  --accent: #e8642a;
+  --on-accent: #000000;
+  --hover: #141414;
+  --shadow: none;
+  --radius: 16px;
+  /* Takım renkleri veridir, temayla değişmez; yalnızca çevre çizgisi (--ring) zemine göre seçilir. */
+  --team-a: #111111;
+  --team-b: #ffffff;
+  --ring: #ffffff;
+  /* 3B saha (js/components/court3d.js okur). */
+  --court: #1a1a1a;
+  --court-2: #1f1f1f;
+  --court-line: #ffffff;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* --- Arena: tek tema. js/theme-boot.js html'e data-theme='arena' koyar; :root'takiler taban değerlerdir. --- */
+/* Arena: cam kartlar, arkada ve sayfalarda three.js sahneleri (js/components/scene3d.js). */
+[data-theme='arena'] {
+  --bg: #0e0a1a; --card: rgba(30, 21, 52, 0.74); --card-2: #241a3d; --line: #2a2046; --border: #3a2d5e; --border-2: #4d3d7a; --dash: #6a5a9a;
+  --text: #f6f1ff; --text-2: #d9d0ee; --sub: #a99dc6; --muted: #9488b3;
+  --accent: #ffb224; --on-accent: #1a1000; --hover: #241a3d; --shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07); --radius: 20px;
+  --court: #2b1f4d; --court-2: #33265a; --court-line: #ffb224;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color-scheme: dark; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--body); line-height: 1.4; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--text); text-decoration: none; }
+a:hover { color: var(--accent); }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+/* Ekranda görünmez, ekran okuyucu okur. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+img { display: block; }
+
+/* --- Üst menü (telefon) --- */
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; height: 56px; margin-left: 20px; }
+.brand .mark { width: 38px; height: 38px; }
+.count { margin-right: 20px; font-size: 12px; color: var(--muted); }
+/* Telefonda bölümler ekranın altında, başparmağın ulaştığı yerde durur. */
+.bar nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; padding: 0 4px env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--border); }
+.bar nav a { flex: 1; height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--sub); border-top: 3px solid transparent; transition: color 0.15s; }
+.bar nav a[aria-current='page'] { color: var(--accent); border-top-color: var(--accent); }
+.site-header { position: relative; border-bottom: 1px solid var(--line); }
+.home .bar { justify-content: center; }
+.home .brand { height: 128px; margin: 0; }
+.brand .wordmark { width: 172px; height: 108px; }
+
+main { padding: 20px 20px 40px; display: flex; flex-direction: column; gap: 28px; }
+main > *, .stack > * { min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.section { display: flex; flex-direction: column; gap: 14px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+
+/* --- Sonraki maç şeridi: sayfanın en üstünde yapışkan; rakamlar takvim yaprağı gibi döner --- */
+.next-bar { position: sticky; top: 0; z-index: 40; background: var(--card); border-bottom: 1px solid var(--accent); }
+.next-bar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 20px; }
+.next-bar-in:hover { color: var(--text); }
+.next-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.next-info .eyebrow { color: var(--accent); }
+.next-info .venue { color: var(--accent); }
+.next-info .when { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.next-bar .started { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
+.flip-clock { --leaf-w: 24px; --leaf-h: 34px; display: flex; gap: 10px; flex: none; }
+.flip-clock .unit { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.flip-clock .leaves { display: flex; gap: 2px; }
+.flip-clock small { font-size: 9px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+.leaf { position: relative; width: var(--leaf-w); height: var(--leaf-h); perspective: 160px; font-family: var(--display); font-size: calc(var(--leaf-h) * 0.8); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--bg); }
+.leaf .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--text); backface-visibility: hidden; }
+.leaf .half > span { display: block; height: var(--leaf-h); line-height: var(--leaf-h); text-align: center; }
+.leaf .top { top: 0; border-radius: 4px 4px 0 0; }
+.leaf .bottom { bottom: 0; border-radius: 0 0 4px 4px; background: var(--text-2); }
+.leaf .bottom > span { transform: translateY(-50%); }
+/* Yaprağın ortasındaki katlanma çizgisi. */
+.leaf::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); z-index: 3; height: 1px; background: var(--bg); }
+.leaf .flap { z-index: 2; }
+.leaf .top.flap { transform-origin: bottom; animation: leaf-top 0.25s ease-in forwards; }
+.leaf .bottom.flap { transform-origin: top; transform: rotateX(90deg); animation: leaf-bottom 0.25s ease-out 0.25s forwards; }
+@keyframes leaf-top { to { transform: rotateX(-90deg); } }
+@keyframes leaf-bottom { to { transform: rotateX(0deg); } }
+@media (max-width: 599.98px) {
+  .next-bar-in { padding: 6px 12px; }
+  .next-info .venue, .next-info .weekday { display: none; }
+  .flip-clock { --leaf-w: 18px; --leaf-h: 28px; gap: 6px; }
+}
+
+/* --- Yazı --- */
+.title { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: 0.02em; text-transform: uppercase; }
+.h2 { font-family: var(--display); font-weight: 700; font-size: 24px; letter-spacing: 0.02em; text-transform: uppercase; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); }
+.note { font-size: 12px; line-height: 1.6; color: var(--muted); }
+.big { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.empty { padding: 40px 20px; text-align: center; color: var(--sub); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* --- Takım işaretleri --- */
+.dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.dot-a { background: var(--team-a); box-shadow: inset 0 0 0 2px var(--ring); }
+.dot-b { background: var(--team-b); box-shadow: inset 0 0 0 2px var(--ring); }
+.tag { padding: 3px 8px; border-radius: 6px; font-family: var(--body); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+.tag-a { border: 1.5px solid var(--ring); background: var(--team-a); color: var(--team-b); }
+.tag-b { border: 1.5px solid var(--ring); background: var(--team-b); color: var(--team-a); }
+.badge { padding: 1px 5px; border: 1px solid var(--accent); border-radius: 4px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+
+/* --- Kutular ve düğmeler --- */
+.card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); padding: 16px; }
+.tile { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile .k { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
+.tile .v { font-family: var(--display); font-size: 28px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile small { font-size: 12px; color: var(--sub); }
+.star-stats { display: flex; gap: 18px; }
+.star-stats span { display: flex; flex-direction: column; }
+.star-stats b { font-family: var(--display); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.star-stats b.accent { color: var(--accent); }
+.star-stats small { font-size: 12px; color: var(--muted); }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+.button { height: 46px; padding: 0 20px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--dash); border-radius: var(--radius); background: transparent; font-size: 15px; font-weight: 600; }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.button.primary:hover { color: var(--on-accent); filter: brightness(1.08); }
+
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.chip { flex: none; height: 40px; padding: 0 14px; border: 1px solid var(--border-2); border-radius: 999px; background: transparent; color: var(--text-2); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.chip[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.segmented { display: flex; border: 1px solid var(--border-2); border-radius: 999px; padding: 3px; }
+.segmented button { flex: 1; height: 36px; padding: 0 14px; border: none; border-radius: 999px; background: transparent; color: var(--sub); font-size: 13px; font-weight: 600; }
+.segmented button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+
+.select { width: 100%; height: 48px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--radius); background: var(--card-2); font-size: 16px; font-weight: 600; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+/* --- Saha çizimi (ana ekran, gelecek maç) --- */
+.court-lines { fill: none; stroke: var(--text); stroke-opacity: 0.5; stroke-width: 2; }
+
+/* --- Basit tablo --- */
+.table-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 0 10px; height: 42px; border-bottom: 1px solid var(--line); text-align: right; }
+.table th:first-child { text-align: left; }
+.table thead th { height: 34px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); }
+.table tbody th { font-weight: 500; }
+.table tbody tr:last-child > * { border-bottom: none; }
+.table tr.below > * { color: var(--sub); }
+
+/* --- Karşılaştırma satırları --- */
+.compare-row { display: flex; flex-direction: column; gap: 6px; }
+.compare-row .values { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.compare-row .label { font-size: 13px; color: var(--sub); text-align: center; }
+.compare-row .win { font-weight: 700; color: var(--text); }
+.compare-row .lose { color: var(--muted); }
+.compare-row .win.accent { color: var(--accent); }
+.compare-row small { font-weight: 400; color: var(--sub); }
+.compare-row .bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; height: 8px; }
+.compare-row .bars > div { display: flex; }
+.compare-row .bars > div:first-child { justify-content: flex-end; }
+.fill { height: 8px; border-radius: 4px; }
+.fill-outline { background: var(--team-a); box-shadow: inset 0 0 0 1.5px var(--ring); }
+.fill-white { background: var(--team-b); box-shadow: inset 0 0 0 1.5px var(--ring); }
+.fill-orange { background: var(--accent); }
+
+@media (max-width: 899.98px) {
+  .wide-only { display: none !important; }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+
+@media (min-width: 900px) {
+  .phone-only { display: none !important; }
+
+  .site-header { border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1360px; margin: 0 auto; padding: 14px 40px; gap: 12px 32px; }
+  .home .bar { justify-content: space-between; }
+  .brand, .home .brand { height: 48px; margin: 0; }
+  .brand .mark { width: 46px; height: 46px; }
+  .bar nav { position: static; width: auto; padding: 0; border: none; background: none; gap: 4px; }
+  .bar nav svg { display: none; }
+  .bar nav a { flex: none; flex-direction: row; height: 44px; padding: 0 16px; border: none; border-radius: 999px; font-size: 15px; font-weight: 500; }
+  .bar nav a:hover { color: var(--text); background: var(--hover); }
+  .bar nav a[aria-current='page'] { color: var(--bg); background: var(--text); }
+
+  main { width: 100%; max-width: 1360px; margin: 0 auto; padding: 32px 40px 64px; gap: 32px; }
+  .stack { gap: 40px; }
+  .h2 { font-size: 28px; }
+  .title { font-size: 44px; }
+  .card { padding: 20px; }
+}
+
+/* --- Hareket: sayfa açılışında bölümler sırayla girer, çubuklar dolar (main.enter'i page.js ekler) --- */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  main.enter > * { animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  main.enter > :nth-child(2) { animation-delay: 0.07s; }
+  main.enter > :nth-child(3) { animation-delay: 0.14s; }
+  main.enter > :nth-child(4) { animation-delay: 0.21s; }
+  main.enter > :nth-child(n + 5) { animation-delay: 0.28s; }
+  main.enter :is(.fill, .track > .value, .track > .a, .track > .b, .pbar > *) { transform-origin: left; animation: grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  main.enter .compare-row .bars > div:first-child .fill { transform-origin: right; }
+  a.card, a.game-link, .leader, .tile, .button, .chip { transition: transform 0.18s, border-color 0.18s, filter 0.18s; }
+  a.card:hover, a.game-link:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .button:active, .chip:active { transform: scale(0.97); }
+}
+
+/* --- Arena teması: 3B sahneler ve cam yüzeyler --- */
+.scene-box:empty { display: none; }
+.scene3d { display: block; width: 100%; aspect-ratio: 16 / 10; touch-action: pan-y; cursor: grab; }
+.scene3d:active { cursor: grabbing; }
+.backdrop3d { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: 0.22; pointer-events: none; }
+/* Arka plan tuvali body'nin zemininin altında kalmasın diye zemin yalnızca html'dedir. */
+[data-theme='arena'] { background: radial-gradient(120% 80% at 80% 0%, #2a1650 0%, var(--bg) 60%) fixed; }
+[data-theme='arena'] body { background: transparent; }
+[data-theme='arena'] :is(.card, .tile, .leader, .game-link, .table-card, .next-bar, .bar nav) { background: var(--card); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+@media (min-width: 900px) {
+  .scene3d { aspect-ratio: 5 / 2; max-height: 420px; }
+  [data-theme='arena'] .bar nav { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

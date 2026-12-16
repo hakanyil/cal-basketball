@@ -1,0 +1,104 @@
+.games { display: flex; flex-direction: column; gap: 14px; }
+.game { position: relative; display: flex; flex-direction: column; gap: 16px; }
+.game:hover { border-color: var(--dash); }
+.game .date { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; }
+.game .date span { font-size: 12px; font-weight: 400; color: var(--muted); }
+.game .date b { font-weight: 600; color: var(--accent); }
+/* Tarihteki bağlantı kartın tamamını kaplar. */
+.game .date a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+
+.sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.side { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.side:last-child { align-items: flex-end; text-align: right; }
+.side .tag-b { border: 1.5px solid var(--ring); }
+.side .big { font-size: 52px; line-height: 0.9; }
+.side .loser { color: var(--muted); }
+.roster { margin: 0; padding: 0; list-style: none; font-size: 12px; line-height: 1.6; color: var(--sub); }
+
+.leaders { margin: 0; padding-top: 14px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; font-size: 12px; }
+.leaders dt { font-size: 11px; color: var(--muted); }
+.leaders dd { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.leaders b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+
+/* --- Gelecek maç --- */
+.planned-card, .planned-form { display: flex; flex-direction: column; gap: 16px; }
+.planned-card { border-color: var(--accent); }
+.planned-head { display: flex; flex-direction: column; gap: 6px; }
+.planned-head .eyebrow { color: var(--accent); }
+.planned-head .when { font-size: 26px; font-weight: 700; line-height: 1.1; }
+.venue { align-self: flex-start; font-size: 15px; font-weight: 600; color: var(--accent); }
+.venue:hover { color: var(--text); text-decoration: underline; }
+.power { font-size: 12px; color: var(--sub); }
+.power b { font-size: 20px; font-weight: 700; color: var(--text); }
+.roster small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.planned-card .actions, .planned-form .actions { display: flex; gap: 8px; }
+.planned-card .actions .button, .planned-form .actions .button { flex: 1; }
+/* Dar ekranda iki düğme başlığın altına iner. */
+.planned-form .head { flex-wrap: wrap; }
+.planned-form .head .button { white-space: nowrap; }
+.next-empty { border: 1px dashed var(--dash); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--muted); }
+.next-empty b { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.planned-form input.select { color-scheme: dark; font-weight: 500; }
+.form-error { font-size: 13px; color: var(--accent); }
+.lineup { display: flex; flex-direction: column; gap: 8px; }
+.lineup-head { display: flex; justify-content: space-between; gap: 12px; }
+.team-label { display: flex; flex-direction: column; gap: 2px; }
+.team-label.right { align-items: flex-end; text-align: right; }
+.team-label b { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; }
+.team-label span { font-size: 12px; color: var(--sub); }
+.team-label strong { font-weight: 600; color: var(--accent); }
+.lineup-court { position: relative; aspect-ratio: 940 / 500; }
+.lineup-court svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pl-card { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); min-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 12px 6px; border-radius: 6px; line-height: 1.1; white-space: nowrap; }
+.pl-card b { font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: 0.03em; }
+.pl-card small { font-size: 11px; font-weight: 500; opacity: 0.75; }
+.lineup .portrait-only { display: none; }
+.pl-a { border: 1.5px solid var(--ring); background: var(--team-a); color: var(--team-b); }
+.pl-b { border: 1.5px solid var(--ring); background: var(--team-b); color: var(--team-a); }
+.teams-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.zone { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); }
+.zone.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.zone-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.pool { border-style: dashed; }
+.pool-cards { display: flex; flex-wrap: wrap; gap: 6px; }
+.pcard { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; padding: 6px 8px; border: 1px solid var(--border-2); border-radius: 10px; background: var(--card-2); user-select: none; cursor: grab; }
+.pcard.dragging { opacity: 0.35; }
+.pcard.ghost { position: fixed; top: 0; left: 0; z-index: 50; pointer-events: none; border-color: var(--accent); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); }
+/* Dokunmatikte sürükleme yalnızca tutamaçtan: kartın geri kalanında sayfa kaydırılabilir. */
+.grip { padding: 6px 2px; color: var(--muted); font-size: 16px; touch-action: none; cursor: grab; }
+.pname { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.pname small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.pos { height: 36px; max-width: 130px; padding: 0 4px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg); color: var(--text-2); font-size: 12px; }
+.icon { width: 36px; height: 36px; border: 1px solid var(--border-2); border-radius: 8px; background: transparent; color: var(--sub); font-size: 14px; font-weight: 700; }
+.icon.on { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.slot { min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border-2); border-radius: 10px; font-size: 12px; color: var(--muted); }
+
+@media (min-width: 900px) {
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 40px; align-items: center; }
+  .game .date { grid-column: 1 / -1; justify-content: flex-start; }
+  .side .big { font-size: 64px; }
+  .planned-head .when { font-size: 34px; }
+  .roster li { display: inline; }
+  .roster li:not(:last-child)::after { content: ', '; }
+  .leaders { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0 0 0 40px; border-top: none; border-left: 1px solid var(--line); }
+}
+
+/* Telefonda saha küçük: oyuncu kartları küçülür; takım kartında yalnız tutamaç, ad, pozisyon ve
+   kaptan kalır (takım değişikliği sürükleyerek ya da havuzdaki S/B ile). */
+@media (max-width: 899.98px) {
+  .teams-grid .pcard [data-move] { display: none; }
+  .teams-grid .pname { flex-basis: calc(100% - 30px); }
+  .teams-grid .pos { flex: 1 1 0; min-width: 0; max-width: none; }
+}
+
+/* Dar ekranda saha dikey: kartın yeri --x/--y yer değiştirerek bulunur (Siyah üstte, Beyaz altta). */
+@media (max-width: 599.98px) {
+  .lineup .landscape-only { display: none; }
+  .lineup .portrait-only { display: block; }
+  .lineup-foot { display: flex; }
+  .lineup-court { aspect-ratio: 500 / 940; }
+  .pl-card { left: var(--y); top: var(--x); min-width: 78px; padding: 4px 8px 5px; }
+  .pl-card b { font-size: 16px; }
+  .pl-card small { font-size: 10px; }
+}

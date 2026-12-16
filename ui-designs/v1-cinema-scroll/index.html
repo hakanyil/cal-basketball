@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="arena">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050608">
+  <title>CAL Basketball — V1 Cinema 3B Taslak</title>
+  <link rel="icon" href="assets/img/logo-mark.png">
+  <link rel="stylesheet" href="css/arena.css">
+</head>
+<body>
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <img class="preloader-logo" src="assets/img/logo-wordmark.png" alt="CAL Basketball">
+    <div class="preloader-bar-wrap"><div class="preloader-bar" id="preloader-bar"></div></div>
+    <span class="preloader-txt">ARENA HAZIRLANIYOR</span>
+  </div>
+
+  <canvas id="arena-canvas" aria-label="CAL Basketball etkileşimli 3B stadyum sahnesi"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <div class="custom-cursor" id="custom-cursor" aria-hidden="true">
+    <span class="cursor-label">İNCELE</span>
+  </div>
+
+  <header class="top-nav">
+    <a class="nav-brand" href="#bolum-hero">
+      <img src="assets/img/logo-mark.png" alt="CAL">
+      <span class="nav-brand-text">
+        <b>CAL BASKETBALL</b>
+        <small>V1 · 3B CINEMA TASLAĞI</small>
+      </span>
+    </a>
+
+    <div class="nav-center">
+      <div class="chapter-pill" id="chapter-pill"><b>01</b> / 06 · TİP-OFF</div>
+    </div>
+
+    <div class="nav-right">
+      <div class="theme-switcher" role="group" aria-label="3B Tema Seçimi">
+        <button type="button" class="theme-btn is-active" data-theme-btn="arena">Noir</button>
+        <button type="button" class="theme-btn" data-theme-btn="neon">Neon</button>
+        <button type="button" class="theme-btn" data-theme-btn="parke">Parke</button>
+        <button type="button" class="theme-btn" data-theme-btn="asfalt">Asfalt</button>
+      </div>
+      <span class="source-badge" id="source-badge">
+        <span class="source-dot"></span>
+        <span id="source-text">YÜKLENİYOR</span>
+      </span>
+    </div>
+  </header>
+
+  <nav class="chapter-spine" aria-label="Bölüm geçişi">
+    <button type="button" class="spine-btn is-active" data-jump="0" data-label="01 · GİRİŞ"></button>
+    <button type="button" class="spine-btn" data-jump="1" data-label="02 · 3B SAHA"></button>
+    <button type="button" class="spine-btn" data-jump="2" data-label="03 · MVP"></button>
+    <button type="button" class="spine-btn" data-jump="3" data-label="04 · LİDERLER"></button>
+    <button type="button" class="spine-btn" data-jump="4" data-label="05 · MAÇ AKIŞI"></button>
+    <button type="button" class="spine-btn" data-jump="5" data-label="06 · SONRAKİ MAÇ"></button>
+  </nav>
+
+  <aside class="glass-card player-drawer" id="player-drawer" aria-live="polite">
+    <div class="drawer-head">
+      <div class="drawer-title">
+        <span class="team-dot a" id="drawer-dot"></span>
+        <h3 id="drawer-name">–</h3>
+      </div>
+      <button type="button" class="drawer-close" id="drawer-close" aria-label="Kapat">×</button>
+    </div>
+    <div class="drawer-grid" id="drawer-grid"></div>
+  </aside>
+
+  <main class="chapters" id="chapters">
+    <section class="chapter chapter-hero" id="bolum-hero" data-chapter="0" data-title="TİP-OFF">
+      <div class="hero-grid">
+        <img class="hero-wordmark" src="assets/img/logo-wordmark.png" alt="CAL Basketball">
+        <span class="eyebrow"><span class="eyebrow-dot"></span><span id="hero-date">SON MAÇ</span></span>
+        <h1 class="display-xl">PARKENİN <span class="accent-text">NABZI</span><br>ÜÇ BOYUTTA.</h1>
+
+        <div class="glass-card hero-score-card" id="hero-score-card">
+          <div class="score-team">
+            <small id="hero-team-a">SİYAH</small>
+            <b id="hero-score-a">–</b>
+          </div>
+          <span class="score-vs">–</span>
+          <div class="score-team">
+            <small id="hero-team-b">BEYAZ</small>
+            <b id="hero-score-b">–</b>
+          </div>
+          <div class="score-meta">
+            <b id="hero-mvp-line">EFF Lideri: –</b>
+            <span id="hero-scorer-line">En Skorer: –</span>
+          </div>
+        </div>
+
+        <p class="hero-lede" id="hero-summary">
+          Haftalık basketbol maçlarımızın her sayısı, her serisi ve her anı — canlı 3B stadyum deneyimiyle.
+        </p>
+
+        <div class="cta-row">
+          <button type="button" class="btn btn-primary" id="btn-enter-court">Sahaya İn ↓</button>
+          <button type="button" class="btn" id="btn-hero-spin">Topu Çevir ↻</button>
+          <span class="hero-hint">İpucu: Boşluğa tıkla veya sürükle</span>
+        </div>
+      </div>
+
+      <div class="scroll-cue">
+        <span class="scroll-line"></span>
+        KAYDIR · 3B ARENAYI KEŞFET
+      </div>
+    </section>
+
+    <section class="chapter chapter-court" id="bolum-saha" data-chapter="1" data-title="CANLI 3B SAHA">
+      <div class="court-top-row">
+        <div class="court-heading">
+          <span class="eyebrow"><span class="eyebrow-dot"></span>ETKİLEŞİMLİ 3B SAHA</span>
+          <h2 class="display-lg">SAHA ÜSTÜNDE <span class="accent-text">CANLI TAKTİK</span></h2>
+          <p>Sahayı fareyle sürükleyip 360° çevir, herhangi bir oyuncuya tıkla veya 3'lük şut ateşle.</p>
+        </div>
+        <div class="swish-toast" id="swish-toast">SWISH · 3 SAYI!</div>
+      </div>
+
+      <div class="court-dock">
+        <div class="glass-card dock-bar dock">
+          <button type="button" class="btn btn-sm is-active" data-preset="broadcast">Yayın Açısı</button>
+          <button type="button" class="btn btn-sm" data-preset="courtside">Saha Kenarı</button>
+          <button type="button" class="btn btn-sm" data-preset="backboard">Pota Arkası</button>
+          <button type="button" class="btn btn-sm" data-preset="overhead">Kuş Bakışı</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-shoot-3">🏀 3'lük At</button>
+        </div>
+        <div class="roster-strip interactive" id="roster-strip"></div>
+      </div>
+    </section>
+
+    <section class="chapter chapter-mvp" id="bolum-mvp" data-chapter="2" data-title="HAFTANIN OYUNCUSU">
+      <article class="glass-card mvp-card" id="mvp-card">
+        <div class="mvp-badge-row">
+          <span class="eyebrow"><span class="eyebrow-dot"></span>HAFTANIN OYUNCUSU</span>
+          <span class="mvp-pill" id="mvp-badge">MAÇIN YILDIZI</span>
+        </div>
+        <div class="mvp-name-row">
+          <h2 class="display-lg" id="mvp-name">–</h2>
+          <span class="eyebrow" id="mvp-team-tag">–</span>
+        </div>
+        <div class="mvp-stats-grid" id="mvp-stats-grid"></div>
+        <div class="mvp-bars" id="mvp-bars"></div>
+        <p class="hero-lede" id="mvp-story" style="font-size:14px;"></p>
+      </article>
+    </section>
+
+    <section class="chapter chapter-podium" id="bolum-liderler" data-chapter="3" data-title="3B PODYUM">
+      <div class="podium-header">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>SEZON LİDERLERİ</span>
+        <h2 class="display-lg">ZİRVENİN <span class="accent-text">ÜÇLÜSÜ</span></h2>
+        <div class="glass-card podium-controls dock">
+          <button type="button" class="btn btn-sm is-active" data-cat="pts">Sayı</button>
+          <button type="button" class="btn btn-sm" data-cat="reb">Ribaund</button>
+          <button type="button" class="btn btn-sm" data-cat="ast">Asist</button>
+          <button type="button" class="btn btn-sm" data-cat="stl">Top Çalma</button>
+          <button type="button" class="btn btn-sm" data-cat="eff">EFF</button>
+          <button type="button" class="btn btn-sm" data-cat="efg">eFG%</button>
+          <span class="mode-toggle" role="group" aria-label="Mod">
+            <button type="button" class="theme-btn is-active" data-mode="avg">Ort.</button>
+            <button type="button" class="theme-btn" data-mode="tot">Toplam</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="podium-footer-strip interactive" id="podium-strip"></div>
+    </section>
+
+    <section class="chapter chapter-history" id="bolum-akis" data-chapter="4" data-title="MAÇ AKIŞI">
+      <div class="wave-top">
+        <div class="court-heading">
+          <span class="eyebrow"><span class="eyebrow-dot"></span>3B MOMENTUM SPEKTRUMU</span>
+          <h2 class="display-lg">MAÇIN <span class="accent-text">RİTMİ</span></h2>
+          <p>Aşağıdan başka bir maç seç; 3B saha, MVP ve momentum dalgası anında o maça dönsün.</p>
+        </div>
+        <div class="wave-kpis interactive" id="wave-kpis"></div>
+      </div>
+
+      <div class="history-bottom">
+        <section class="glass-card matches-panel">
+          <div class="panel-head">
+            <h3>Geçmiş Maçlar</h3>
+            <span id="matches-count">– maç</span>
+          </div>
+          <div class="match-list" id="match-list"></div>
+        </section>
+
+        <section class="glass-card wins-panel">
+          <div class="panel-head">
+            <h3>Galibiyet Oranı</h3>
+            <span>Oyuncu bazında</span>
+          </div>
+          <div class="wins-list" id="wins-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="chapter chapter-next" id="bolum-sonraki" data-chapter="5" data-title="SONRAKİ MAÇ">
+      <article class="glass-card next-card">
+        <span class="eyebrow"><span class="eyebrow-dot"></span>SONRAKİ BULUŞMA</span>
+        <h2 class="display-lg" id="next-venue">CAL KAPALI SPOR SALONU</h2>
+        <p class="hero-lede" id="next-when" style="margin:0 auto;">–</p>
+
+        <div class="flip-timer" id="flip-timer">
+          <div class="flip-unit"><div class="flip-box" id="cd-d">00</div><small>GÜN</small></div>
+          <div class="flip-unit"><div class="flip-box" id="cd-h">00</div><small>SAAT</small></div>
+          <div class="flip-unit"><div class="flip-box" id="cd-m">00</div><small>DAKİKA</small></div>
+          <div class="flip-unit"><div class="flip-box" id="cd-s">00</div><small>SANİYE</small></div>
+        </div>
+
+        <div class="next-rosters" id="next-rosters"></div>
+
+        <div class="cta-row" style="justify-content:center;">
+          <a class="btn btn-primary" id="next-maps-btn" href="#" target="_blank" rel="noopener">📍 Sahaya Yol Tarifi</a>
+          <button type="button" class="btn" id="btn-back-top">Başa Dön ↑</button>
+        </div>
+
+        <div class="draft-footer">
+          CAL Basketball · V1 Cinema Scroll 3B Taslağı (`ui-designs/v1-cinema-scroll`) · Kısayollar: [Boşluk] 3'lük At · [1–4] Tema
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
